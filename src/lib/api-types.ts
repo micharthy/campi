@@ -141,6 +141,9 @@ export interface PublicEventStateDTO {
       showVoteCountsDuringVoting: boolean;
       voterAuthMode: EventSettings["voterAuthMode"];
       requiresJoinCode: boolean;
+      brandAccentColor: string;
+      brandLogoUrl: string | null;
+      hideCampiBranding: boolean;
     };
   };
   effective: {

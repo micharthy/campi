@@ -28,8 +28,8 @@ const DARK_PHASE_META: Record<
 > = {
   setup: {
     label: "Starting Soon",
-    className: "border-slate-700 bg-slate-800/80 text-slate-200",
-    dotClass: "bg-slate-400",
+    className: "border-stone-700 bg-stone-900 text-stone-200",
+    dotClass: "bg-stone-400",
   },
   submissions: {
     label: "Submissions Open",
@@ -38,22 +38,22 @@ const DARK_PHASE_META: Record<
   },
   submissions_and_voting: {
     label: "Submit & Vote Now",
-    className: "border-indigo-400/40 bg-indigo-500/20 text-indigo-200",
-    dotClass: "bg-indigo-400",
+    className: "border-stone-700 bg-[#1E1E1B] text-[#FAF9F5]",
+    dotClass: "bg-[#D94E28]",
   },
   voting: {
     label: "Voting Open Now",
-    className: "border-violet-400/40 bg-violet-500/20 text-violet-200",
-    dotClass: "bg-violet-400",
+    className: "border-stone-700 bg-[#1E1E1B] text-[#FAF9F5]",
+    dotClass: "bg-[#D94E28]",
   },
   scheduling: {
     label: "Building Schedule",
-    className: "border-amber-400/40 bg-amber-500/20 text-amber-200",
+    className: "border-amber-400/40 bg-amber-500/15 text-amber-200",
     dotClass: "bg-amber-400",
   },
   published: {
     label: "Schedule Live",
-    className: "border-emerald-400/40 bg-emerald-500/20 text-emerald-200",
+    className: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
     dotClass: "bg-emerald-400",
   },
 };
@@ -119,6 +119,10 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
 
   const { event, effective, stats, rooms, timeSlots, topics, schedule } = state;
   const slug = event.slug;
+  const accent = event.settings.brandAccentColor || "#D94E28";
+  const logoUrl = event.settings.brandLogoUrl;
+  const hideBranding = event.settings.hideCampiBranding;
+
   const qrSrc = `/api/public/${encodeURIComponent(slug)}/qr?format=svg`;
   const displayJoinUrl = origin
     ? `${origin.replace(/^https?:\/\//, "")}/e/${slug}`
@@ -210,200 +214,232 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
     return map;
   }, [schedule]);
 
+  const headerBrand = logoUrl ? (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={logoUrl}
+      alt={event.title}
+      className="h-7 w-auto max-w-[160px] object-contain"
+    />
+  ) : !hideBranding ? (
+    <BrandLogo size="sm" variant="dark" />
+  ) : null;
+
+  const isAccentPhase =
+    effective.phase === "submissions_and_voting" ||
+    effective.phase === "voting";
+
   // =========================================================================
   // PUBLISHED SCHEDULE MODE
   // =========================================================================
   if (event.schedulePublished) {
     return (
-      <div className="min-h-screen bg-slate-950 px-6 py-6 text-white lg:px-10 lg:py-8">
-        {/* Header with Compact QR in Top-Right */}
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-6 border-b border-slate-800 pb-6">
-          <div className="min-w-0 flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-3">
-              <BrandLogo size="sm" variant="dark" />
-              <span
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-sm font-bold ${phaseMeta.className}`}
-              >
+      <div className="min-h-screen bg-[#141413] text-[#FAF9F5]">
+        {/* Subtle top brand accent bar */}
+        <div className="h-1 w-full" style={{ backgroundColor: accent }} />
+
+        <div className="px-6 py-6 lg:px-10 lg:py-8">
+          {/* Header with Compact QR in Top-Right */}
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-6 border-b border-stone-800 pb-6">
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                {headerBrand}
                 <span
-                  className={`h-2 w-2 animate-pulse rounded-full ${phaseMeta.dotClass}`}
-                />
-                {phaseMeta.label}
-              </span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white lg:text-5xl">
-              {event.title}
-            </h1>
-            {(formattedDate || event.location) && (
-              <div className="mt-2 flex flex-wrap items-center gap-5 text-base text-slate-400">
-                {formattedDate && (
-                  <span className="inline-flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-indigo-400" />
-                    {formattedDate}
-                  </span>
-                )}
-                {event.location && (
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-indigo-400" />
-                    {event.location}
-                  </span>
-                )}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-sm font-bold ${phaseMeta.className}`}
+                >
+                  <span
+                    className={`h-2 w-2 animate-pulse rounded-full ${phaseMeta.dotClass}`}
+                  />
+                  {phaseMeta.label}
+                </span>
               </div>
-            )}
-          </div>
-
-          {/* Compact QR Card for Latecomers */}
-          <div className="flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/90 p-3 pr-5 shadow-xl">
-            <div className="rounded-xl bg-white p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={qrSrc}
-                alt="Scan for schedule"
-                className="h-20 w-20 lg:h-24 lg:w-24"
-              />
-            </div>
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-                Get it on your phone
-              </div>
-              <div className="mt-1 font-mono text-sm font-bold text-white lg:text-base">
-                {displayJoinUrl}
-              </div>
-              <div className="mt-1 text-xs text-slate-400">
-                Scan for My Agenda &amp; .ics export
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Full-Screen Live Agenda Grid */}
-        <div className="space-y-8">
-          {slotsByDay.map((dayGroup) => (
-            <div
-              key={dayGroup.dayNumber}
-              className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/60 shadow-2xl"
-            >
-              {slotsByDay.length > 1 && (
-                <div className="border-b border-slate-800 bg-slate-900 px-6 py-3 text-lg font-extrabold text-indigo-300">
-                  {dayGroup.dayLabel}
+              <h1 className="text-3xl font-extrabold tracking-tight text-[#FAF9F5] lg:text-5xl">
+                {event.title}
+              </h1>
+              {(formattedDate || event.location) && (
+                <div className="mt-2 flex flex-wrap items-center gap-5 text-base text-stone-400">
+                  {formattedDate && (
+                    <span className="inline-flex items-center gap-2">
+                      <Calendar className="h-4 w-4" style={{ color: accent }} />
+                      {formattedDate}
+                    </span>
+                  )}
+                  {event.location && (
+                    <span className="inline-flex items-center gap-2">
+                      <MapPin className="h-4 w-4" style={{ color: accent }} />
+                      {event.location}
+                    </span>
+                  )}
                 </div>
               )}
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-800 bg-slate-900/90">
-                      <th className="w-40 px-5 py-4 text-xs font-bold uppercase tracking-widest text-slate-400">
-                        Time
-                      </th>
-                      {sortedRooms.map((room) => (
-                        <th
-                          key={room.id}
-                          className="min-w-[220px] border-l border-slate-800 px-5 py-4"
-                        >
-                          <div className="text-lg font-extrabold text-white">
-                            {room.name}
-                          </div>
-                          <div className="mt-0.5 flex items-center gap-3 text-xs font-medium text-slate-400">
-                            {room.locationNote && (
-                              <span>{room.locationNote}</span>
-                            )}
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="h-3.5 w-3.5 text-slate-500" />
-                              {room.capacity}
-                            </span>
-                          </div>
+            </div>
+
+            {/* Compact QR Card for Latecomers */}
+            <div className="flex items-center gap-4 rounded-2xl border border-stone-800 bg-[#1E1E1B] p-3 pr-5 shadow-xl">
+              <div className="rounded-xl bg-white p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrSrc}
+                  alt="Scan for schedule"
+                  className="h-20 w-20 lg:h-24 lg:w-24"
+                />
+              </div>
+              <div>
+                <div
+                  className="text-xs font-bold uppercase tracking-wider"
+                  style={{ color: accent }}
+                >
+                  Get it on your phone
+                </div>
+                <div className="mt-1 font-mono text-sm font-bold text-[#FAF9F5] lg:text-base">
+                  {displayJoinUrl}
+                </div>
+                <div className="mt-1 text-xs text-stone-400">
+                  Scan for My Agenda &amp; .ics export
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Full-Screen Live Agenda Grid */}
+          <div className="space-y-8">
+            {slotsByDay.map((dayGroup) => (
+              <div
+                key={dayGroup.dayNumber}
+                className="overflow-hidden rounded-3xl border border-stone-800 bg-[#1E1E1B] shadow-2xl"
+              >
+                {slotsByDay.length > 1 && (
+                  <div
+                    className="border-b border-stone-800 bg-[#181816] px-6 py-3 text-lg font-extrabold"
+                    style={{ color: accent }}
+                  >
+                    {dayGroup.dayLabel}
+                  </div>
+                )}
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-stone-800 bg-[#181816]">
+                        <th className="w-40 px-5 py-4 text-xs font-bold uppercase tracking-widest text-stone-400">
+                          Time
                         </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800">
-                    {dayGroup.slots.map((slot) => {
-                      if (slot.isBreak) {
-                        return (
-                          <tr key={slot.id} className="bg-amber-500/10">
-                            <td className="px-5 py-3.5 font-mono text-sm font-bold whitespace-nowrap text-amber-300">
-                              {slot.startTime} – {slot.endTime}
-                            </td>
-                            <td
-                              colSpan={Math.max(1, sortedRooms.length)}
-                              className="border-l border-amber-500/20 px-5 py-3.5"
-                            >
-                              <div className="flex items-center gap-2.5 text-base font-bold text-amber-200">
-                                <Coffee className="h-5 w-5 text-amber-400" />
-                                {slot.label || "Break"}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      }
-
-                      return (
-                        <tr key={slot.id} className="align-top">
-                          <td className="bg-slate-900/50 px-5 py-4 font-mono text-sm font-bold whitespace-nowrap text-indigo-300">
-                            <div>
-                              {slot.startTime} – {slot.endTime}
+                        {sortedRooms.map((room) => (
+                          <th
+                            key={room.id}
+                            className="min-w-[220px] border-l border-stone-800 px-5 py-4"
+                          >
+                            <div className="text-lg font-extrabold text-[#FAF9F5]">
+                              {room.name}
                             </div>
-                            {slot.label && (
-                              <div className="mt-1 font-sans text-xs font-medium text-slate-500">
-                                {slot.label}
-                              </div>
-                            )}
-                          </td>
-                          {sortedRooms.map((room) => {
-                            const entry = entryByCell.get(
-                              `${slot.id}:${room.id}`
-                            );
-                            const topic = entry
-                              ? topicById.get(entry.topicId)
-                              : undefined;
+                            <div className="mt-0.5 flex items-center gap-3 text-xs font-medium text-stone-400">
+                              {room.locationNote && (
+                                <span>{room.locationNote}</span>
+                              )}
+                              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                                <Users className="h-3.5 w-3.5 text-stone-500" />
+                                {room.capacity}
+                              </span>
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-800">
+                      {dayGroup.slots.map((slot) => {
+                        if (slot.isBreak) {
+                          return (
+                            <tr key={slot.id} className="bg-amber-500/10">
+                              <td className="px-5 py-3.5 font-mono text-sm font-bold whitespace-nowrap tabular-nums text-amber-300">
+                                {slot.startTime} – {slot.endTime}
+                              </td>
+                              <td
+                                colSpan={Math.max(1, sortedRooms.length)}
+                                className="border-l border-amber-500/20 px-5 py-3.5"
+                              >
+                                <div className="flex items-center gap-2.5 text-base font-bold text-amber-200">
+                                  <Coffee className="h-5 w-5 text-amber-400" />
+                                  {slot.label || "Break"}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        }
 
-                            if (!topic) {
+                        return (
+                          <tr key={slot.id} className="align-top">
+                            <td className="bg-[#181816]/70 px-5 py-4 whitespace-nowrap">
+                              <div
+                                className="font-mono text-sm font-bold tabular-nums"
+                                style={{ color: accent }}
+                              >
+                                {slot.startTime} – {slot.endTime}
+                              </div>
+                              {slot.label && (
+                                <div className="mt-1 font-sans text-xs font-medium text-stone-500">
+                                  {slot.label}
+                                </div>
+                              )}
+                            </td>
+                            {sortedRooms.map((room) => {
+                              const entry = entryByCell.get(
+                                `${slot.id}:${room.id}`
+                              );
+                              const topic = entry
+                                ? topicById.get(entry.topicId)
+                                : undefined;
+
+                              if (!topic) {
+                                return (
+                                  <td
+                                    key={room.id}
+                                    className="border-l border-stone-800 px-5 py-4 text-sm text-stone-700"
+                                  >
+                                    —
+                                  </td>
+                                );
+                              }
+
                               return (
                                 <td
                                   key={room.id}
-                                  className="border-l border-slate-800 px-5 py-4 text-sm text-slate-700"
+                                  className="border-l border-stone-800 px-5 py-4"
                                 >
-                                  —
+                                  <div className="text-base font-bold leading-snug text-[#FAF9F5] lg:text-lg">
+                                    {topic.title}
+                                  </div>
+                                  {topic.speakerName && (
+                                    <div className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-stone-300">
+                                      <User
+                                        className="h-3.5 w-3.5"
+                                        style={{ color: accent }}
+                                      />
+                                      {topic.speakerName}
+                                    </div>
+                                  )}
+                                  {topic.tags.length > 0 && (
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                      {topic.tags.map((tag) => (
+                                        <span
+                                          key={tag}
+                                          className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-semibold text-stone-300"
+                                        >
+                                          {tag}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
                                 </td>
                               );
-                            }
-
-                            return (
-                              <td
-                                key={room.id}
-                                className="border-l border-slate-800 px-5 py-4"
-                              >
-                                <div className="text-base font-bold leading-snug text-white lg:text-lg">
-                                  {topic.title}
-                                </div>
-                                {topic.speakerName && (
-                                  <div className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-300">
-                                    <User className="h-3.5 w-3.5 text-indigo-400" />
-                                    {topic.speakerName}
-                                  </div>
-                                )}
-                                {topic.tags.length > 0 && (
-                                  <div className="mt-2 flex flex-wrap gap-1.5">
-                                    {topic.tags.map((tag) => (
-                                      <span
-                                        key={tag}
-                                        className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300"
-                                      >
-                                        {tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -413,11 +449,17 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
   // PRE-SCHEDULE MODE (Split 2-Column Opening Remarks / Voting Screen)
   // =========================================================================
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-slate-950 px-6 py-8 text-white lg:px-12 lg:py-10">
-      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12">
+    <div className="flex min-h-screen flex-col justify-between bg-[#141413] text-[#FAF9F5]">
+      {/* Subtle top brand accent bar */}
+      <div className="h-1 w-full" style={{ backgroundColor: accent }} />
+
+      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 px-6 py-8 lg:grid-cols-12 lg:px-12 lg:py-10">
         {/* LEFT COLUMN: Giant QR Code + Join URL + PIN Badge */}
         <div className="flex flex-col items-center text-center lg:col-span-5">
-          <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-indigo-500/15 sm:p-8">
+          <div
+            className="rounded-3xl border-2 bg-white p-6 shadow-2xl sm:p-8"
+            style={{ borderColor: accent }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrSrc}
@@ -426,11 +468,14 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
             />
           </div>
 
-          <p className="mt-6 text-xl font-bold text-indigo-300">
+          <p
+            className="mt-6 text-xl font-bold"
+            style={{ color: accent }}
+          >
             Scan to propose topics &amp; vote
           </p>
 
-          <div className="mt-3 rounded-2xl border border-slate-800 bg-slate-900 px-6 py-3 font-mono text-xl font-extrabold tracking-tight text-white shadow-inner sm:text-2xl">
+          <div className="mt-3 rounded-2xl border border-stone-800 bg-[#1E1E1B] px-6 py-3 font-mono text-xl font-extrabold tracking-tight text-[#FAF9F5] shadow-inner sm:text-2xl">
             {displayJoinUrl}
           </div>
 
@@ -446,30 +491,34 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
         <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <BrandLogo size="sm" variant="dark" />
+              {headerBrand}
               <span
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-1 text-sm font-bold ${phaseMeta.className}`}
+                style={isAccentPhase ? { borderColor: accent } : undefined}
               >
-                <Radio className="h-4 w-4 animate-pulse" />
+                <Radio
+                  className="h-4 w-4 animate-pulse"
+                  style={isAccentPhase ? { color: accent } : undefined}
+                />
                 {phaseMeta.label}
               </span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl xl:text-6xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-[#FAF9F5] sm:text-5xl xl:text-6xl">
               {event.title}
             </h1>
 
             {(formattedDate || event.location) && (
-              <div className="mt-3 flex flex-wrap items-center gap-5 text-lg text-slate-400">
+              <div className="mt-3 flex flex-wrap items-center gap-5 text-lg text-stone-400">
                 {formattedDate && (
                   <span className="inline-flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-indigo-400" />
+                    <Calendar className="h-5 w-5" style={{ color: accent }} />
                     {formattedDate}
                   </span>
                 )}
                 {event.location && (
                   <span className="inline-flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-indigo-400" />
+                    <MapPin className="h-5 w-5" style={{ color: accent }} />
                     {event.location}
                   </span>
                 )}
@@ -491,69 +540,72 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
 
           {/* Big Live Counters */}
           <div className="grid grid-cols-3 gap-4 pt-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                <Lightbulb className="h-4 w-4 text-sky-400" />
+            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+                <Lightbulb className="h-4 w-4" style={{ color: accent }} />
                 Topics
               </div>
-              <div className="mt-2 text-4xl font-extrabold tabular-nums text-white sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
                 {stats.approvedTopics}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                <Vote className="h-4 w-4 text-indigo-400" />
+            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+                <Vote className="h-4 w-4" style={{ color: accent }} />
                 Votes Cast
               </div>
-              <div className="mt-2 text-4xl font-extrabold tabular-nums text-white sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
                 {stats.totalVotes}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
                 <Users className="h-4 w-4 text-emerald-400" />
                 Active Voters
               </div>
-              <div className="mt-2 text-4xl font-extrabold tabular-nums text-white sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
                 {stats.uniqueVoters}
               </div>
             </div>
           </div>
 
           {/* Live Feed of Latest Approved Topics */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6">
+          <div className="rounded-3xl border border-stone-800 bg-[#1E1E1B] p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-indigo-300">
+              <h2
+                className="text-sm font-bold uppercase tracking-widest"
+                style={{ color: accent }}
+              >
                 Latest Session Proposals
               </h2>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="font-mono text-xs font-medium text-stone-500">
                 Updates live every 5s
               </span>
             </div>
 
             {latestApprovedTopics.length === 0 ? (
-              <p className="py-6 text-center text-lg text-slate-500">
+              <p className="py-6 text-center text-lg text-stone-500">
                 Scan the QR code to propose the first session!
               </p>
             ) : (
-              <ul className="divide-y divide-slate-800/80">
+              <ul className="divide-y divide-stone-800/90">
                 {latestApprovedTopics.map((topic) => (
                   <li
                     key={topic.id}
                     className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-lg font-bold text-white">
+                      <div className="truncate text-lg font-bold text-[#FAF9F5]">
                         {topic.title}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-stone-400">
                         {topic.speakerName && <span>{topic.speakerName}</span>}
                         {topic.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-300"
+                            className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-semibold text-stone-300"
                           >
                             {tag}
                           </span>
@@ -561,7 +613,10 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                       </div>
                     </div>
                     {topic.voteCount !== null && (
-                      <span className="shrink-0 rounded-full bg-indigo-500/20 px-3.5 py-1 text-sm font-bold text-indigo-200 tabular-nums">
+                      <span
+                        className="shrink-0 rounded-full border px-3.5 py-1 font-mono text-sm font-bold tabular-nums text-[#FAF9F5]"
+                        style={{ borderColor: accent }}
+                      >
                         {topic.voteCount}
                       </span>
                     )}

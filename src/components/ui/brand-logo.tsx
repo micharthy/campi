@@ -9,18 +9,18 @@ interface BrandLogoProps {
 
 const SIZE_CONFIG = {
   sm: {
-    box: "h-7 w-7 rounded-lg",
-    icon: "h-4 w-4",
+    box: "h-6 w-6 rounded-md",
+    icon: "h-3.5 w-3.5",
     text: "text-base",
   },
   md: {
-    box: "h-9 w-9 rounded-xl",
-    icon: "h-5 w-5",
+    box: "h-8 w-8 rounded-lg",
+    icon: "h-4 w-4",
     text: "text-lg",
   },
   lg: {
-    box: "h-11 w-11 rounded-2xl",
-    icon: "h-6 w-6",
+    box: "h-10 w-10 rounded-xl",
+    icon: "h-5 w-5",
     text: "text-2xl",
   },
 } as const;
@@ -32,24 +32,24 @@ export function BrandLogo({
   className = "",
 }: BrandLogoProps) {
   const cfg = SIZE_CONFIG[size];
-  const textColor = variant === "dark" ? "text-white" : "text-slate-900";
-  const taglineColor = variant === "dark" ? "text-slate-400" : "text-slate-500";
+  const textColor = variant === "dark" ? "text-[#FAF9F5]" : "text-[#161614]";
+  const taglineColor = variant === "dark" ? "text-stone-400" : "text-stone-500";
 
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <span className={`inline-flex items-center gap-2 select-none ${className}`}>
       <span
-        className={`relative inline-flex items-center justify-center bg-gradient-to-br from-indigo-600 via-indigo-500 to-rose-500 text-white shadow-sm ring-1 ring-inset ring-white/20 ${cfg.box}`}
+        className={`inline-flex items-center justify-center bg-[#D94E28] text-[#FAF9F5] ${cfg.box}`}
         aria-hidden="true"
       >
         <Tent className={cfg.icon} strokeWidth={2.2} />
       </span>
       <span className="flex flex-col leading-none">
-        <span className={`font-extrabold tracking-tight ${cfg.text} ${textColor}`}>
-          Campi
+        <span className={`font-bold tracking-tight lowercase ${cfg.text} ${textColor}`}>
+          campi
         </span>
         {showTagline && (
           <span className={`mt-0.5 text-[11px] font-medium ${taglineColor}`}>
-            Barcamp Voting &amp; Scheduling
+            barcamp voting &amp; scheduling
           </span>
         )}
       </span>

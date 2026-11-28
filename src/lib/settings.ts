@@ -25,6 +25,19 @@ export const EventSettingsSchema = z.object({
   // Voter identity & access control
   voterAuthMode: z.enum(["anonymous", "email_magic_link"]).default("anonymous"),
   joinCode: z.string().trim().max(16).nullable().default(null),
+
+  // Event branding & white-labeling
+  brandAccentColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default("#D94E28"),
+  brandLogoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .nullable()
+    .default(null),
+  hideCampiBranding: z.boolean().default(false),
 });
 
 export type EventSettings = z.infer<typeof EventSettingsSchema>;

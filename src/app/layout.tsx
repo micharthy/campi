@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s · Campi",
   },
   description:
-    "Run effortless Barcamp unconferences on campi.fyi: collect session proposals weeks ahead or live, let attendees vote via QR code, and auto-build conflict-aware schedules matched to room sizes.",
+    "Run Barcamp unconferences on campi.fyi: collect session proposals weeks ahead or live, let attendees vote via QR code, and build the schedule matched to room sizes.",
   keywords: [
     "barcamp",
     "unconference",
@@ -25,13 +25,13 @@ export const metadata: Metadata = {
     siteName: "Campi",
     title: "Campi — Open-Source Barcamp Voting & Scheduling",
     description:
-      "Turn Barcamp session pitches into a conflict-free schedule matched to room capacities in minutes.",
+      "Collect Barcamp session pitches, let attendees vote via QR code, and match the most popular sessions to your largest rooms.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Campi — Open-Source Barcamp Voting & Scheduling",
     description:
-      "Collect session proposals, let attendees vote via QR code, and auto-build conflict-aware Barcamp schedules.",
+      "Collect session proposals, let attendees vote via QR code, and build your Barcamp schedule matched to room sizes.",
   },
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen font-sans bg-slate-50 text-slate-900"
+        className="min-h-screen font-sans bg-[#FAF9F5] text-[#161614]"
       >
         {children}
       </body>

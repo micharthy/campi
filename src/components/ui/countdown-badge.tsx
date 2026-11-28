@@ -75,11 +75,11 @@ export function CountdownBadge({
       <span
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
           isDark
-            ? "border-slate-700 bg-slate-800/80 text-slate-200"
-            : "border-slate-200 bg-white text-slate-700"
+            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
+            : "border-[#E5E2DC] bg-white text-[#161614]"
         }`}
       >
-        <Clock className="h-3.5 w-3.5 opacity-75" />
+        <Clock className="h-3.5 w-3.5 opacity-70" />
         <span>{label}</span>
       </span>
     );
@@ -107,13 +107,16 @@ export function CountdownBadge({
       <span
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
           isDark
-            ? "border-slate-700 bg-slate-800/80 text-slate-200"
-            : "border-slate-200 bg-slate-50 text-slate-700"
+            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
+            : "border-[#E5E2DC] bg-white text-[#161614]"
         }`}
       >
-        <Clock className="h-3.5 w-3.5 text-indigo-500" />
+        <Clock className="h-3.5 w-3.5 opacity-70" />
         <span>
-          {label} {formatDateLabel(targetDate)}
+          {label}{" "}
+          <span className="font-mono tabular-nums">
+            {formatDateLabel(targetDate)}
+          </span>
         </span>
       </span>
     );
@@ -123,19 +126,22 @@ export function CountdownBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tabular-nums ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
         isUrgent
           ? isDark
             ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
-            : "border-amber-300 bg-amber-50 text-amber-800"
+            : "border-amber-300 bg-amber-50 text-amber-900"
           : isDark
-            ? "border-indigo-400/40 bg-indigo-500/20 text-indigo-100"
-            : "border-indigo-200 bg-indigo-50 text-indigo-700"
+            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
+            : "border-[#E5E2DC] bg-white text-[#161614]"
       }`}
     >
-      <Clock className="h-3.5 w-3.5" />
+      <Clock className="h-3.5 w-3.5 opacity-80" />
       <span>
-        {label} {formatCountdown(diffMs)}
+        {label}{" "}
+        <span className="font-mono tabular-nums">
+          {formatCountdown(diffMs)}
+        </span>
       </span>
     </span>
   );

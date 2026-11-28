@@ -1,6 +1,6 @@
 # Campi
 
-Open-source Barcamp topic voting and conflict-aware scheduling tool — live at **[campi.fyi](https://campi.fyi)**.
+Open-source Barcamp topic voting and scheduling tool — live at **[campi.fyi](https://campi.fyi)**.
 
 ## Features
 
@@ -8,7 +8,7 @@ Open-source Barcamp topic voting and conflict-aware scheduling tool — live at 
 - **Weeks-Ahead or Live Proposals**: Send a shareable proposal link (`/e/[slug]?propose=1`) weeks ahead with a calendar deadline, or collect pitches live during opening remarks.
 - **Flexible Voting & Identity**: Keep voting closed until submissions end, always open, or manually controlled; unlimited "Interested" votes or fixed vote budgets; zero-friction anonymous voting or email-verified magic links; optional room join PIN and topic moderation queue.
 - **Single Persistent QR Code + Projector Display**: One URL (`/e/[slug]`) transitions smoothly from *Propose Topics* → *Vote* → *Live Schedule*, paired with a high-contrast `/e/[slug]/display` projector screen.
-- **Conflict-Aware Auto-Scheduler**: Places high-demand sessions in the largest rooms while minimizing attendee overlap and preventing speaker double-booking, with interactive click-to-swap and pin/unpin overrides before publishing.
+- **Smart Auto-Scheduler**: Places high-demand sessions in the largest rooms while spreading out overlapping voter interests and keeping speakers from being double-booked, with interactive click-to-swap and pin/unpin overrides before publishing.
 - **Personal Agenda & Calendar Export**: Attendees can filter to sessions they voted for and download `.ics` calendar files.
 
 ## Quickstart (Local Dev)
@@ -54,6 +54,10 @@ docker compose up -d --build
 - `pnpm typecheck` — Run TypeScript type checking
 - `pnpm test` — Run unit and API integration tests
 - `pnpm db:push` — Push Drizzle schema to PostgreSQL
+
+## Support
+
+Campi is free and open-source under the MIT license. If it helped you run a smoother Barcamp, you can [buy me a coffee](https://buymeacoffee.com/micharthy).
 
 ## License
 
