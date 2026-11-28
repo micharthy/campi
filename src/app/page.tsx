@@ -34,9 +34,30 @@ function formatDirectoryDate(dateStr: string): string {
 
 export default async function HomePage() {
   const upcomingDirectory = await loadUpcomingPublicEvents(8);
+  const baseUrl = (process.env.APP_URL || "https://www.campi.fyi").replace(/\/+$/, "");
+
+  const softwareJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Campi",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    url: baseUrl,
+    description:
+      "Open-source Barcamp topic voting and scheduling platform. Collect session proposals, let attendees vote via QR code, and match popular sessions to room capacities.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "EUR",
+    },
+  };
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-950">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+      />
       {/* Navigation */}
       <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">

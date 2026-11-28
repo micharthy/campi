@@ -44,6 +44,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: event.title,
     description,
+    alternates: {
+      canonical: `/e/${slug}`,
+    },
     robots: isPublic ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       title: `${event.title} · Campi`,
@@ -130,10 +133,40 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
     notFound();
   }
 
+  const baseUrl = (process.env.APP_URL || "https://www.campi.fyi").replace(/\/+$/, "");
+  const eventJsonLd =
+    settings.visibility === "public"
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Event",
+          name: initialState.event.title,
+          description: initialState.event.description || undefined,
+          startDate: initialState.event.eventDate || undefined,
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          url: `${baseUrl}/e/${slug}`,
+          ...(initialState.event.location
+            ? {
+                location: {
+                  "@type": "Place",
+                  name: initialState.event.location,
+                },
+              }
+            : {}),
+        }
+      : null;
+
   return (
-    <AttendeeApp
-      initialState={initialState}
-      initialOpenPropose={sp.propose === "1"}
-    />
+    <>
+      {eventJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        />
+      )}
+      <AttendeeApp
+        initialState={initialState}
+        initialOpenPropose={sp.propose === "1"}
+      />
+    </>
   );
 }

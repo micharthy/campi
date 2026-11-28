@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const appUrl = process.env.APP_URL || "https://campi.fyi";
+const appUrl = process.env.APP_URL || "https://www.campi.fyi";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "Campi — Open-Source Barcamp Voting & Scheduling",
     template: "%s · Campi",
