@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { events } from "@/db/schema";
 import { getVoterForEvent } from "@/lib/auth";
 import { loadPublicEventState } from "@/lib/event-queries";
+import { parseEventSettings } from "@/lib/settings";
 
 export async function GET(
   req: NextRequest,
@@ -13,13 +14,20 @@ export async function GET(
   const db = await getDb();
 
   const [eventRow] = await db
-    .select({ id: events.id })
+    .select({ id: events.id, settings: events.settings })
     .from(events)
     .where(eq(events.slug, slug))
     .limit(1);
 
   if (!eventRow) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
+  }
+
+  if (parseEventSettings(eventRow.settings).visibility === "draft") {
+    return NextResponse.json(
+      { error: "This event is currently in draft mode." },
+      { status: 403 }
+    );
   }
 
   const voter = await getVoterForEvent(eventRow.id);

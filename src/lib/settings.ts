@@ -41,6 +41,9 @@ export const EventSettingsSchema = z.object({
 
   // Post-schedule attendee feedback
   allowSessionFeedback: z.boolean().default(true),
+
+  // Event visibility: draft (host-only), unlisted (link/QR only), public (eligible for homepage directory)
+  visibility: z.enum(["draft", "unlisted", "public"]).default("unlisted"),
 });
 
 export type EventSettings = z.infer<typeof EventSettingsSchema>;

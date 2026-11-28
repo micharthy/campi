@@ -1,11 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Calendar,
   CalendarClock,
   Check,
   Coffee,
   GitBranch,
   LayoutGrid,
+  MapPin,
   MessageSquareText,
   Monitor,
   Palette,
@@ -15,8 +17,24 @@ import {
   Vote,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { loadUpcomingPublicEvents } from "@/lib/event-queries";
 
-export default function HomePage() {
+export const revalidate = 300;
+
+function formatDirectoryDate(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+export default async function HomePage() {
+  const upcomingDirectory = await loadUpcomingPublicEvents(8);
+
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-950">
       {/* Navigation */}
@@ -299,6 +317,59 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Upcoming Public Barcamps Directory (auto-shown once >= 8 upcoming public events exist) */}
+      {upcomingDirectory.meetsThreshold && (
+        <section
+          id="upcoming"
+          className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-blue-600">
+                Upcoming Barcamps
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-zinc-950">
+                Happening soon on Campi
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-zinc-500">
+              {upcomingDirectory.totalCount} upcoming public events
+            </span>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {upcomingDirectory.events.slice(0, 12).map((ev) => (
+              <Link
+                key={ev.id}
+                href={`/e/${ev.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-blue-600">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {formatDirectoryDate(ev.eventDate)}
+                  </span>
+                  <h3 className="mt-2.5 text-base font-bold text-zinc-950 transition group-hover:text-blue-600">
+                    {ev.title}
+                  </h3>
+                  {ev.description && (
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600">
+                      {ev.description}
+                    </p>
+                  )}
+                </div>
+                {ev.location && (
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-zinc-500">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                    <span className="truncate">{ev.location}</span>
+                  </p>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Features */}
       <section

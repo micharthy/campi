@@ -169,6 +169,7 @@ export interface PublicEventStateDTO {
       brandLogoUrl: string | null;
       hideCampiBranding: boolean;
       allowSessionFeedback: boolean;
+      visibility: EventSettings["visibility"];
     };
   };
   effective: {

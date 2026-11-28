@@ -45,6 +45,12 @@ export async function POST(
   }
 
   const settings = parseEventSettings(event.settings);
+  if (settings.visibility === "draft") {
+    return NextResponse.json(
+      { error: "This event is currently in draft mode." },
+      { status: 403 }
+    );
+  }
   const { joinCode, email, displayName } = parsed.data;
 
   if (joinCode !== undefined) {

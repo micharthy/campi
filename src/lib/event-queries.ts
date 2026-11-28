@@ -556,6 +556,7 @@ export async function loadPublicEventState(
         brandLogoUrl: settings.brandLogoUrl,
         hideCampiBranding: settings.hideCampiBranding,
         allowSessionFeedback: settings.allowSessionFeedback,
+        visibility: settings.visibility,
       },
     },
     effective,
@@ -608,4 +609,60 @@ export async function loadPublicEventState(
         }))
       : [],
   };
+}
+
+export interface UpcomingPublicEventDTO {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  location: string;
+  eventDate: string;
+}
+
+export async function loadUpcomingPublicEvents(threshold = 8): Promise<{
+  events: UpcomingPublicEventDTO[];
+  totalCount: number;
+  meetsThreshold: boolean;
+}> {
+  try {
+    const db = await getDb();
+    const todayUtc = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const rows = await db
+      .select({
+        id: events.id,
+        slug: events.slug,
+        title: events.title,
+        description: events.description,
+        location: events.location,
+        eventDate: events.eventDate,
+        settings: events.settings,
+      })
+      .from(events);
+
+    const upcoming = rows
+      .filter((row) => {
+        const settings = parseEventSettings(row.settings);
+        if (settings.visibility !== "public") return false;
+        if (!row.eventDate || !/^\d{4}-\d{2}-\d{2}$/.test(row.eventDate)) return false;
+        return row.eventDate >= todayUtc;
+      })
+      .sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.title.localeCompare(b.title))
+      .map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        title: row.title,
+        description: row.description,
+        location: row.location,
+        eventDate: row.eventDate,
+      }));
+
+    return {
+      events: upcoming,
+      totalCount: upcoming.length,
+      meetsThreshold: upcoming.length >= threshold,
+    };
+  } catch {
+    return { events: [], totalCount: 0, meetsThreshold: false };
+  }
 }

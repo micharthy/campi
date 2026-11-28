@@ -184,6 +184,58 @@ export function LiveControlTab({ event, onEventChange }: LiveControlTabProps) {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Live Phase Controls */}
         <div className="space-y-5 lg:col-span-7">
+          {/* Visibility Quick Switcher */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-slate-900">
+                    Event Visibility
+                  </h3>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                      event.settings.visibility === "public"
+                        ? "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                        : event.settings.visibility === "draft"
+                        ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                        : "bg-slate-100 text-slate-700 ring-1 ring-slate-200"
+                    }`}
+                  >
+                    {event.settings.visibility}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  {event.settings.visibility === "draft"
+                    ? "Hidden from attendees until you switch to Unlisted or Public."
+                    : event.settings.visibility === "public"
+                    ? "Open via link/QR and eligible for the upcoming Barcamps directory."
+                    : "Open to anyone with the QR code or link; not listed publicly."}
+                </p>
+              </div>
+              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                {(["draft", "unlisted", "public"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() =>
+                      patchEvent(`vis-${mode}`, {
+                        settings: { ...event.settings, visibility: mode },
+                      })
+                    }
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition disabled:opacity-60 ${
+                      event.settings.visibility === mode
+                        ? "bg-white text-slate-950 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* Submissions Control */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">

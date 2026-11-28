@@ -30,6 +30,12 @@ export async function POST(
   }
 
   const settings = parseEventSettings(event.settings);
+  if (settings.visibility === "draft") {
+    return NextResponse.json(
+      { error: "This event is currently in draft mode." },
+      { status: 403 }
+    );
+  }
   if (!event.schedulePublished || !settings.allowSessionFeedback) {
     return NextResponse.json(
       { error: "Session feedback is not currently open." },

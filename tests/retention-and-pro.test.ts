@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { resetDbForTests } from "@/db";
 import { events, sessionFeedback, topics, voters } from "@/db/schema";
 import { createHostSession, normalizeSpeakerKey, sha256 } from "@/lib/auth";
-import { loadHostEventDetail, loadPublicEventState } from "@/lib/event-queries";
+import {
+  loadHostEventDetail,
+  loadPublicEventState,
+  loadUpcomingPublicEvents,
+} from "@/lib/event-queries";
 import { isProHostEmail } from "@/lib/pro";
 import { isEventExpired } from "@/lib/retention";
 import { DEFAULT_EVENT_SETTINGS, parseEventSettings } from "@/lib/settings";
@@ -261,5 +265,59 @@ describe("Speaker metadata & session feedback persistence (PGlite)", () => {
         comment: "Actually amazing once we hit Raft!",
       },
     });
+  });
+
+  it("only activates upcoming public directory once threshold (8) of upcoming public events is met", async () => {
+    const db = await resetDbForTests();
+    const { user: host } = await createHostSession("dir-host@campi.fyi");
+
+    const rows = [
+      ...Array.from({ length: 7 }, (_, i) => ({
+        hostId: host.id,
+        slug: `pub-upcoming-${i + 1}`,
+        title: `Public Barcamp ${i + 1}`,
+        eventDate: `2027-06-0${i + 1}`,
+        settings: parseEventSettings({ visibility: "public" }),
+      })),
+      {
+        hostId: host.id,
+        slug: "unlisted-upcoming",
+        title: "Unlisted Barcamp",
+        eventDate: "2027-06-20",
+        settings: parseEventSettings({ visibility: "unlisted" }),
+      },
+      {
+        hostId: host.id,
+        slug: "draft-upcoming",
+        title: "Draft Barcamp",
+        eventDate: "2027-06-21",
+        settings: parseEventSettings({ visibility: "draft" }),
+      },
+      {
+        hostId: host.id,
+        slug: "past-public",
+        title: "Past Public Barcamp",
+        eventDate: "2020-01-01",
+        settings: parseEventSettings({ visibility: "public" }),
+      },
+    ];
+    await db.insert(events).values(rows);
+
+    const before = await loadUpcomingPublicEvents(8);
+    expect(before.totalCount).toBe(7);
+    expect(before.meetsThreshold).toBe(false);
+
+    await db.insert(events).values({
+      hostId: host.id,
+      slug: "pub-upcoming-8",
+      title: "Public Barcamp 8",
+      eventDate: "2027-06-08",
+      settings: parseEventSettings({ visibility: "public" }),
+    });
+
+    const after = await loadUpcomingPublicEvents(8);
+    expect(after.totalCount).toBe(8);
+    expect(after.meetsThreshold).toBe(true);
+    expect(after.events[0].slug).toBe("pub-upcoming-1");
   });
 });

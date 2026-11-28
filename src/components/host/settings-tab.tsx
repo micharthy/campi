@@ -244,6 +244,67 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
         </div>
       </section>
 
+      {/* Event Visibility */}
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">
+          Event Visibility
+        </h2>
+        <p className="mt-1 text-xs text-zinc-500">
+          Control who can see your event page and whether it can appear in the
+          upcoming Barcamps directory on campi.fyi.
+        </p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              {
+                value: "draft",
+                title: "Draft",
+                desc: "Host-only while you configure rooms and slots. Visitors see a coming-soon screen.",
+              },
+              {
+                value: "unlisted",
+                title: "Unlisted",
+                desc: "Anyone with the QR code or link can join. Hidden from search engines and the homepage.",
+              },
+              {
+                value: "public",
+                title: "Public",
+                desc: "Accessible via link and eligible for the Upcoming Barcamps directory on campi.fyi.",
+              },
+            ] as const
+          ).map((opt) => {
+            const active = settings.visibility === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({ ...prev, visibility: opt.value }))
+                }
+                className={`rounded-xl border p-3.5 text-left transition ${
+                  active
+                    ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/20"
+                    : "border-zinc-200 bg-zinc-50/50 hover:border-zinc-300 hover:bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-950">
+                    {opt.title}
+                  </span>
+                  {active && (
+                    <span className="h-2 w-2 rounded-full bg-blue-600" />
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Branding & White-Label */}
       <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
