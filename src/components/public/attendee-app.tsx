@@ -9,6 +9,7 @@ import {
   Coffee,
   Download,
   Edit3,
+  ExternalLink,
   Heart,
   KeyRound,
   Lightbulb,
@@ -74,6 +75,14 @@ const PHASE_META: Record<
   },
 };
 
+function safeExternalUrl(raw: string | undefined | null): string | null {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return null;
+  return `https://${trimmed}`;
+}
+
 function formatEventDate(dateStr: string): string {
   if (!dateStr) return "";
   const parsed = new Date(`${dateStr}T00:00:00Z`);
@@ -132,10 +141,20 @@ export function AttendeeApp({
   const [formDescription, setFormDescription] = useState("");
   const [formSpeakerName, setFormSpeakerName] = useState("");
   const [formSpeakerEmail, setFormSpeakerEmail] = useState("");
+  const [formSpeakerTagline, setFormSpeakerTagline] = useState("");
+  const [formSpeakerUrl, setFormSpeakerUrl] = useState("");
   const [formTags, setFormTags] = useState<string[]>([]);
   const [formRoomTags, setFormRoomTags] = useState<string[]>([]);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Session feedback modal state
+  const [feedbackTopic, setFeedbackTopic] = useState<TopicDTO | null>(null);
+  const [feedbackRating, setFeedbackRating] = useState<number>(0);
+  const [feedbackHoverRating, setFeedbackHoverRating] = useState<number>(0);
+  const [feedbackComment, setFeedbackComment] = useState("");
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   // Voting & toast feedback
   const [pendingVoteIds, setPendingVoteIds] = useState<Set<string>>(new Set());
@@ -202,6 +221,8 @@ export function AttendeeApp({
       setFormDescription("");
       setFormSpeakerName(voter.displayName || "");
       setFormSpeakerEmail(voter.email || "");
+      setFormSpeakerTagline("");
+      setFormSpeakerUrl("");
       setFormTags([]);
       setFormRoomTags([]);
       setFormError(null);
@@ -272,15 +293,18 @@ export function AttendeeApp({
     };
   }, [slug]);
 
-  // Close modal on Escape
+  // Close modals on Escape
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!modalOpen && !feedbackTopic) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalOpen(false);
+      if (e.key === "Escape") {
+        setModalOpen(false);
+        setFeedbackTopic(null);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalOpen]);
+  }, [modalOpen, feedbackTopic]);
 
   const scrollToGate = () => {
     gateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -364,6 +388,8 @@ export function AttendeeApp({
     setFormDescription("");
     setFormSpeakerName(voter.displayName || "");
     setFormSpeakerEmail(voter.email || "");
+    setFormSpeakerTagline("");
+    setFormSpeakerUrl("");
     setFormTags([]);
     setFormRoomTags([]);
     setFormError(null);
@@ -377,10 +403,81 @@ export function AttendeeApp({
     setFormDescription(topic.description || "");
     setFormSpeakerName(topic.speakerName || "");
     setFormSpeakerEmail(topic.speakerEmail || "");
+    setFormSpeakerTagline(topic.speakerTagline || "");
+    setFormSpeakerUrl(topic.speakerUrl || "");
     setFormTags(topic.tags || []);
     setFormRoomTags(topic.requiredRoomTags || []);
     setFormError(null);
     setModalOpen(true);
+  };
+
+  // Open session feedback modal
+  const openFeedbackModal = (topic: TopicDTO) => {
+    if (isGated) {
+      scrollToGate();
+      return;
+    }
+    const existing = voter.feedbackByTopicId?.[topic.id];
+    setFeedbackTopic(topic);
+    setFeedbackRating(existing?.rating ?? 0);
+    setFeedbackHoverRating(0);
+    setFeedbackComment(existing?.comment ?? "");
+    setFeedbackError(null);
+  };
+
+  // Submit session feedback
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!feedbackTopic) return;
+    if (feedbackRating < 1 || feedbackRating > 5) {
+      setFeedbackError("Please pick a rating from 1 to 5 stars.");
+      return;
+    }
+    setFeedbackSubmitting(true);
+    setFeedbackError(null);
+
+    const trimmedComment = feedbackComment.trim();
+    const targetTopicId = feedbackTopic.id;
+
+    try {
+      const res = await fetch(
+        `/api/public/${encodeURIComponent(slug)}/feedback`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            topicId: targetTopicId,
+            rating: feedbackRating,
+            comment: trimmedComment,
+          }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setFeedbackError(data.error || "Could not send feedback.");
+        return;
+      }
+
+      setState((prev) => ({
+        ...prev,
+        voter: {
+          ...prev.voter,
+          feedbackByTopicId: {
+            ...(prev.voter.feedbackByTopicId ?? {}),
+            [targetTopicId]: {
+              rating: feedbackRating,
+              comment: trimmedComment,
+            },
+          },
+        },
+      }));
+      setFeedbackTopic(null);
+      showToast("Thanks! Feedback sent to the host.", "success");
+    } catch {
+      setFeedbackError("Network error. Please try again.");
+    } finally {
+      setFeedbackSubmitting(false);
+    }
   };
 
   const toggleFormTag = (tag: string) => {
@@ -417,6 +514,8 @@ export function AttendeeApp({
               title,
               description: formDescription.trim(),
               speakerName: formSpeakerName.trim(),
+              speakerTagline: formSpeakerTagline.trim(),
+              speakerUrl: formSpeakerUrl.trim(),
               tags: formTags,
             }),
           }
@@ -438,6 +537,8 @@ export function AttendeeApp({
             description: formDescription.trim() || undefined,
             speakerName: formSpeakerName.trim() || undefined,
             speakerEmail: formSpeakerEmail.trim() || undefined,
+            speakerTagline: formSpeakerTagline.trim() || undefined,
+            speakerUrl: formSpeakerUrl.trim() || undefined,
             tags: formTags,
             requiredRoomTags: formRoomTags,
           }),
@@ -628,7 +729,7 @@ export function AttendeeApp({
         return false;
       }
       if (q) {
-        const hay = `${topic.title} ${topic.description} ${topic.speakerName} ${topic.tags.join(" ")}`.toLowerCase();
+        const hay = `${topic.title} ${topic.description} ${topic.speakerName} ${topic.speakerTagline || ""} ${topic.tags.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1250,12 +1351,36 @@ export function AttendeeApp({
                           </p>
                         )}
 
-                        {topic.speakerName && (
-                          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
-                            <User className="h-3.5 w-3.5 text-zinc-400" />
-                            <span>{topic.speakerName}</span>
-                          </div>
-                        )}
+                        {(topic.speakerName ||
+                          topic.speakerTagline ||
+                          safeExternalUrl(topic.speakerUrl)) && (() => {
+                          const speakerHref = safeExternalUrl(topic.speakerUrl);
+                          return (
+                            <div className="mt-3 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-600">
+                                <User className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                                {speakerHref ? (
+                                  <a
+                                    href={speakerHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-zinc-700 underline decoration-zinc-300 underline-offset-2 transition hover:text-zinc-950 hover:decoration-zinc-950"
+                                  >
+                                    <span>{topic.speakerName || "Speaker profile"}</span>
+                                    <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400" />
+                                  </a>
+                                ) : topic.speakerName ? (
+                                  <span>{topic.speakerName}</span>
+                                ) : null}
+                              </div>
+                              {topic.speakerTagline && (
+                                <p className="pl-5 text-xs text-zinc-500">
+                                  {topic.speakerTagline}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       {/* Card Footer: Owner actions + Vote button */}
@@ -1528,54 +1653,121 @@ export function AttendeeApp({
                                       );
                                     }
 
-                                    return (
-                                      <td
-                                        key={room.id}
-                                        className={`border-l border-zinc-200 p-3 transition ${
-                                          isVoted ? "bg-zinc-50" : "bg-white"
-                                        }`}
-                                        style={
-                                          isVoted
-                                            ? {
-                                                boxShadow: `inset 3px 0 0 0 ${accent}`,
-                                              }
-                                            : undefined
-                                        }
-                                      >
-                                        <div className="flex flex-col gap-1.5">
-                                          {isVoted && (
-                                            <span
-                                              className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-                                              style={{ backgroundColor: accent }}
-                                            >
-                                              <Star className="h-2.5 w-2.5 fill-current" />
-                                              Voted
-                                            </span>
-                                          )}
-                                          <div className="text-sm font-bold leading-snug text-zinc-950">
-                                            {topic.title}
+                                      return (
+                                        <td
+                                          key={room.id}
+                                          className={`border-l border-zinc-200 p-3 transition ${
+                                            isVoted ? "bg-zinc-50" : "bg-white"
+                                          }`}
+                                          style={
+                                            isVoted
+                                              ? {
+                                                  boxShadow: `inset 3px 0 0 0 ${accent}`,
+                                                }
+                                              : undefined
+                                          }
+                                        >
+                                          <div className="flex flex-col gap-1.5">
+                                            {isVoted && (
+                                              <span
+                                                className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
+                                                style={{ backgroundColor: accent }}
+                                              >
+                                                <Star className="h-2.5 w-2.5 fill-current" />
+                                                Voted
+                                              </span>
+                                            )}
+                                            <div className="text-sm font-bold leading-snug text-zinc-950">
+                                              {topic.title}
+                                            </div>
+                                            {(topic.speakerName ||
+                                              topic.speakerTagline ||
+                                              safeExternalUrl(topic.speakerUrl)) && (() => {
+                                              const speakerHref = safeExternalUrl(
+                                                topic.speakerUrl
+                                              );
+                                              return (
+                                                <div className="space-y-0.5">
+                                                  <div className="flex flex-wrap items-center gap-1 text-xs text-zinc-600">
+                                                    <User className="h-3 w-3 shrink-0 text-zinc-400" />
+                                                    {speakerHref ? (
+                                                      <a
+                                                        href={speakerHref}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 font-medium text-zinc-700 underline decoration-zinc-300 underline-offset-2 transition hover:text-zinc-950 hover:decoration-zinc-950"
+                                                      >
+                                                        <span>
+                                                          {topic.speakerName ||
+                                                            "Speaker profile"}
+                                                        </span>
+                                                        <ExternalLink className="h-2.5 w-2.5 shrink-0 text-zinc-400" />
+                                                      </a>
+                                                    ) : topic.speakerName ? (
+                                                      <span>{topic.speakerName}</span>
+                                                    ) : null}
+                                                  </div>
+                                                  {topic.speakerTagline && (
+                                                    <div className="pl-4 text-[11px] leading-snug text-zinc-400">
+                                                      {topic.speakerTagline}
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              );
+                                            })()}
+                                            {topic.tags.length > 0 && (
+                                              <div className="mt-0.5 flex flex-wrap gap-1">
+                                                {topic.tags.map((tag) => (
+                                                  <span
+                                                    key={tag}
+                                                    className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700"
+                                                  >
+                                                    {tag}
+                                                  </span>
+                                                ))}
+                                              </div>
+                                            )}
+                                            {event.settings.allowSessionFeedback && (() => {
+                                              const fb =
+                                                voter.feedbackByTopicId?.[topic.id];
+                                              return (
+                                                <div className="mt-1 pt-1">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      openFeedbackModal(topic)
+                                                    }
+                                                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                                                      fb
+                                                        ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
+                                                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+                                                    }`}
+                                                  >
+                                                    {fb ? (
+                                                      <>
+                                                        <span
+                                                          aria-hidden="true"
+                                                          className="text-amber-500"
+                                                        >
+                                                          ★
+                                                        </span>
+                                                        <span>
+                                                          {fb.rating} · Edit feedback
+                                                        </span>
+                                                      </>
+                                                    ) : (
+                                                      <>
+                                                        <Star className="h-3 w-3 text-zinc-400" />
+                                                        <span>Give feedback</span>
+                                                      </>
+                                                    )}
+                                                  </button>
+                                                </div>
+                                              );
+                                            })()}
                                           </div>
-                                          {topic.speakerName && (
-                                            <div className="flex items-center gap-1 text-xs text-zinc-600">
-                                              <User className="h-3 w-3 text-zinc-400" />
-                                              {topic.speakerName}
-                                            </div>
-                                          )}
-                                          {topic.tags.length > 0 && (
-                                            <div className="mt-0.5 flex flex-wrap gap-1">
-                                              {topic.tags.map((tag) => (
-                                                <span
-                                                  key={tag}
-                                                  className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700"
-                                                >
-                                                  {tag}
-                                                </span>
-                                              ))}
-                                            </div>
-                                          )}
-                                        </div>
-                                      </td>
-                                    );
+                                        </td>
+                                      );
                                   })}
                                 </tr>
                               );
@@ -1701,12 +1893,41 @@ export function AttendeeApp({
                                       <h3 className="text-base font-bold leading-snug text-zinc-950">
                                         {topic.title}
                                       </h3>
-                                      {topic.speakerName && (
-                                        <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
-                                          <User className="h-3.5 w-3.5 text-zinc-400" />
-                                          {topic.speakerName}
-                                        </div>
-                                      )}
+                                      {(topic.speakerName ||
+                                        topic.speakerTagline ||
+                                        safeExternalUrl(topic.speakerUrl)) && (() => {
+                                        const speakerHref = safeExternalUrl(
+                                          topic.speakerUrl
+                                        );
+                                        return (
+                                          <div className="mt-1.5 space-y-0.5">
+                                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-zinc-600">
+                                              <User className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                                              {speakerHref ? (
+                                                <a
+                                                  href={speakerHref}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="inline-flex items-center gap-1 font-semibold text-zinc-700 underline decoration-zinc-300 underline-offset-2 transition hover:text-zinc-950 hover:decoration-zinc-950"
+                                                >
+                                                  <span>
+                                                    {topic.speakerName ||
+                                                      "Speaker profile"}
+                                                  </span>
+                                                  <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400" />
+                                                </a>
+                                              ) : topic.speakerName ? (
+                                                <span>{topic.speakerName}</span>
+                                              ) : null}
+                                            </div>
+                                            {topic.speakerTagline && (
+                                              <p className="pl-5 text-xs text-zinc-500">
+                                                {topic.speakerTagline}
+                                              </p>
+                                            )}
+                                          </div>
+                                        );
+                                      })()}
                                       {topic.tags.length > 0 && (
                                         <div className="mt-2.5 flex flex-wrap gap-1.5">
                                           {topic.tags.map((tag) => (
@@ -1719,6 +1940,44 @@ export function AttendeeApp({
                                           ))}
                                         </div>
                                       )}
+                                      {event.settings.allowSessionFeedback && (() => {
+                                        const fb =
+                                          voter.feedbackByTopicId?.[topic.id];
+                                        return (
+                                          <div className="mt-3 border-t border-zinc-100 pt-2.5">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                openFeedbackModal(topic)
+                                              }
+                                              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                                                fb
+                                                  ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
+                                                  : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+                                              }`}
+                                            >
+                                              {fb ? (
+                                                <>
+                                                  <span
+                                                    aria-hidden="true"
+                                                    className="text-amber-500"
+                                                  >
+                                                    ★
+                                                  </span>
+                                                  <span>
+                                                    {fb.rating} · Edit feedback
+                                                  </span>
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <Star className="h-3.5 w-3.5 text-zinc-400" />
+                                                  <span>Give feedback</span>
+                                                </>
+                                              )}
+                                            </button>
+                                          </div>
+                                        );
+                                      })()}
                                     </div>
                                   );
                                 })}
@@ -1857,6 +2116,45 @@ export function AttendeeApp({
                 )}
               </div>
 
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="topic-speaker-tagline"
+                    className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
+                  >
+                    Short bio / role (optional)
+                  </label>
+                  <input
+                    id="topic-speaker-tagline"
+                    type="text"
+                    maxLength={120}
+                    value={formSpeakerTagline}
+                    onChange={(e) => setFormSpeakerTagline(e.target.value)}
+                    placeholder="Staff Engineer · Postgres fan"
+                    className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="topic-speaker-url"
+                    className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
+                  >
+                    Profile link (optional)
+                  </label>
+                  <input
+                    id="topic-speaker-url"
+                    type="text"
+                    inputMode="url"
+                    maxLength={300}
+                    value={formSpeakerUrl}
+                    onChange={(e) => setFormSpeakerUrl(e.target.value)}
+                    placeholder="https://linkedin.com/in/... or github.com/..."
+                    className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
               {event.settings.availableTags.length > 0 && (
                 <div>
                   <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600">
@@ -1940,6 +2238,138 @@ export function AttendeeApp({
                     <Loader2 className="h-4 w-4 animate-spin" />
                   )}
                   {editingTopic ? "Save Changes" : "Submit Topic"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Session Feedback Modal / Mobile Bottom Sheet */}
+      {feedbackTopic && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 backdrop-blur-xs sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feedback-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFeedbackTopic(null);
+          }}
+        >
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-zinc-200 bg-white p-5 shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-6">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2
+                  id="feedback-modal-title"
+                  className="text-lg font-extrabold text-zinc-950"
+                >
+                  Session Feedback
+                </h2>
+                <p className="mt-1 text-sm font-semibold leading-snug text-zinc-800">
+                  {feedbackTopic.title}
+                </p>
+                {feedbackTopic.speakerName && (
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-500">
+                    <User className="h-3 w-3 text-zinc-400" />
+                    <span>{feedbackTopic.speakerName}</span>
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setFeedbackTopic(null)}
+                aria-label="Close feedback modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleFeedbackSubmit} className="space-y-4">
+              <div>
+                <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-600">
+                  How was this session?
+                </span>
+                <div
+                  className="flex items-center justify-between gap-1.5 rounded-2xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 sm:justify-center sm:gap-2"
+                  onMouseLeave={() => setFeedbackHoverRating(0)}
+                >
+                  {[1, 2, 3, 4, 5].map((starValue) => {
+                    const activeValue = feedbackHoverRating || feedbackRating;
+                    const isFilled = starValue <= activeValue;
+                    return (
+                      <button
+                        key={starValue}
+                        type="button"
+                        onClick={() => setFeedbackRating(starValue)}
+                        onMouseEnter={() => setFeedbackHoverRating(starValue)}
+                        aria-label={`Rate ${starValue} out of 5 stars`}
+                        aria-pressed={feedbackRating === starValue}
+                        className="flex h-12 w-12 items-center justify-center rounded-xl transition hover:scale-105 hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 active:scale-95"
+                      >
+                        <Star
+                          className={`h-8 w-8 transition ${
+                            isFilled
+                              ? "fill-amber-400 text-amber-400"
+                              : "text-zinc-300"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-center text-xs font-medium text-zinc-500">
+                  {feedbackRating > 0
+                    ? `${feedbackRating} out of 5 stars`
+                    : "Tap a star to rate"}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="feedback-comment"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
+                >
+                  Any notes for the host? (private, optional)
+                </label>
+                <textarea
+                  id="feedback-comment"
+                  rows={3}
+                  maxLength={600}
+                  value={feedbackComment}
+                  onChange={(e) => setFeedbackComment(e.target.value)}
+                  placeholder="What stood out, or what could be better next time?"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
+                />
+                <div className="mt-1 text-right font-mono text-[11px] tabular-nums text-zinc-400">
+                  {feedbackComment.length}/600
+                </div>
+              </div>
+
+              {feedbackError && (
+                <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                  {feedbackError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setFeedbackTopic(null)}
+                  className="min-h-[44px] rounded-xl border border-zinc-200 px-4 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={feedbackSubmitting || feedbackRating < 1}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  style={{ backgroundColor: accent }}
+                >
+                  {feedbackSubmitting && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
+                  Send Feedback
                 </button>
               </div>
             </form>

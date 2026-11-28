@@ -13,6 +13,49 @@ import { bumpEventVersion } from "@/lib/event-queries";
 import { computeEventEffectiveState } from "@/lib/event-state";
 import { parseEventSettings } from "@/lib/settings";
 
+const SpeakerUrlSchema = z
+  .string()
+  .trim()
+  .max(300, "Speaker URL must be 300 characters or fewer.")
+  .transform((val, ctx) => {
+    if (!val) return "";
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val) && !/^https?:\/\//i.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Speaker URL must start with http:// or https://.",
+      });
+      return z.NEVER;
+    }
+    const candidate = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+    try {
+      const parsed = new URL(candidate);
+      if (
+        (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+        !parsed.hostname.includes(".")
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid speaker URL.",
+        });
+        return z.NEVER;
+      }
+      if (candidate.length > 300) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Speaker URL must be 300 characters or fewer.",
+        });
+        return z.NEVER;
+      }
+      return candidate;
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a valid speaker URL.",
+      });
+      return z.NEVER;
+    }
+  });
+
 const PublicTopicSchema = z.object({
   title: z.string().trim().min(2, "Topic title must be at least 2 characters.").max(140),
   description: z.string().trim().max(2000).optional().default(""),
@@ -24,6 +67,8 @@ const PublicTopicSchema = z.object({
     .or(z.literal(""))
     .nullable()
     .optional(),
+  speakerTagline: z.string().trim().max(120).optional().default(""),
+  speakerUrl: SpeakerUrlSchema.optional().default(""),
   tags: z.array(z.string().trim().min(1).max(40)).max(10).optional().default([]),
   requiredRoomTags: z.array(z.string().trim().min(1).max(40)).max(10).optional().default([]),
 });
@@ -89,7 +134,16 @@ export async function POST(
     );
   }
 
-  const { title, description, speakerName, speakerEmail, tags, requiredRoomTags } = parsed.data;
+  const {
+    title,
+    description,
+    speakerName,
+    speakerEmail,
+    speakerTagline,
+    speakerUrl,
+    tags,
+    requiredRoomTags,
+  } = parsed.data;
   const { voter, newRawToken } = await ensureVoterForEvent(event.id, {
     displayName: speakerName || undefined,
   });
@@ -129,6 +183,8 @@ export async function POST(
       description,
       speakerName,
       speakerEmail: cleanEmail,
+      speakerTagline,
+      speakerUrl,
       speakerKey: normalizeSpeakerKey(speakerName, cleanEmail),
       tags: Array.from(new Set(tags)),
       requiredRoomTags: Array.from(new Set(requiredRoomTags)),
@@ -148,6 +204,8 @@ export async function POST(
         title: created.title,
         description: created.description,
         speakerName: created.speakerName,
+        speakerTagline: created.speakerTagline ?? "",
+        speakerUrl: created.speakerUrl ?? "",
         tags: created.tags ?? [],
         requiredRoomTags: created.requiredRoomTags ?? [],
         status: created.status as "pending" | "approved" | "rejected",

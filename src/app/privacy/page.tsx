@@ -77,11 +77,13 @@ export default function PrivacyPage() {
                   tokens solely to authenticate you and associate your events.
                 </li>
                 <li>
-                  <strong>Topic proposals (Art. 6(1)(b) &amp; (f) GDPR):</strong>{" "}
+                  <strong>Topic proposals &amp; session feedback (Art. 6(1)(b) &amp; (f) GDPR):</strong>{" "}
                   When an attendee submits a session proposal, we store the
                   topic title, description, speaker name, optional speaker
-                  email, and tags so the host can moderate, collect votes, and
-                  publish the schedule.
+                  tagline, link, email, and tags so the host can moderate,
+                  collect votes, and publish the schedule. When an attendee
+                  submits optional session feedback, the rating and comment are
+                  visible only to the event host.
                 </li>
                 <li>
                   <strong>Attendee voting (Art. 6(1)(f) GDPR):</strong> By
@@ -146,9 +148,13 @@ export default function PrivacyPage() {
                 5. Data Retention &amp; Your Rights (GDPR)
               </h2>
               <p className="mt-2">
-                Magic-link tokens expire after 15 minutes. Hosts can delete an
-                event—along with all its rooms, topics, votes, and schedule
-                entries—at any time from the event Settings tab.
+                Magic-link tokens expire after 15 minutes. Past events—together
+                with all associated rooms, topics, votes, schedule entries, and
+                session feedback—are automatically deleted{" "}
+                <strong>90 days after the event date</strong> (or after 90 days
+                of inactivity if no event date is set), which also releases the
+                event URL slug for future use. Hosts can also delete an event at
+                any time from the event Settings tab.
               </p>
               <p className="mt-2">
                 Under the GDPR (Articles 15–21), you have the right to request

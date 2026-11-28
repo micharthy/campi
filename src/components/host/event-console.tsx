@@ -11,6 +11,7 @@ import {
   Monitor,
   Radio,
   Settings,
+  Star,
 } from "lucide-react";
 import type { EventPhase, HostEventDetailDTO } from "@/lib/api-types";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -19,9 +20,10 @@ import { LiveControlTab } from "@/components/host/live-control-tab";
 import { TopicsTab } from "@/components/host/topics-tab";
 import { ScheduleBuilderTab } from "@/components/host/schedule-builder-tab";
 import { RoomsSlotsTab } from "@/components/host/rooms-slots-tab";
+import { FeedbackTab } from "@/components/host/feedback-tab";
 import { SettingsTab } from "@/components/host/settings-tab";
 
-type TabId = "live" | "topics" | "schedule" | "rooms" | "settings";
+type TabId = "live" | "topics" | "schedule" | "rooms" | "feedback" | "settings";
 
 interface EventConsoleProps {
   initialEvent: HostEventDetailDTO;
@@ -101,6 +103,15 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
     },
     { id: "schedule", label: "Schedule Builder", icon: CalendarRange },
     { id: "rooms", label: "Rooms & Slots", icon: DoorOpen },
+    {
+      id: "feedback",
+      label: "Feedback",
+      icon: Star,
+      badge:
+        event.feedbackSummary.totalResponses > 0
+          ? event.feedbackSummary.totalResponses
+          : undefined,
+    },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -227,6 +238,7 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
         {activeTab === "rooms" && (
           <RoomsSlotsTab event={event} onRefresh={refreshEvent} />
         )}
+        {activeTab === "feedback" && <FeedbackTab event={event} />}
         {activeTab === "settings" && (
           <SettingsTab event={event} onEventChange={setEvent} />
         )}

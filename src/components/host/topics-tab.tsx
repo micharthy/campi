@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   Check,
   Edit3,
+  ExternalLink,
   Loader2,
   Plus,
   Search,
@@ -13,6 +14,22 @@ import {
   X,
 } from "lucide-react";
 import type { HostEventDetailDTO, TopicDTO } from "@/lib/api-types";
+
+function getSafeExternalUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(trimmed)) return `https://${trimmed}`;
+  return null;
+}
+
+function getDisplayUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/$/, "");
+}
 
 interface TopicsTabProps {
   event: HostEventDetailDTO;
@@ -30,6 +47,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
   const [newDescription, setNewDescription] = useState("");
   const [newSpeakerName, setNewSpeakerName] = useState("");
   const [newSpeakerEmail, setNewSpeakerEmail] = useState("");
+  const [newSpeakerTagline, setNewSpeakerTagline] = useState("");
+  const [newSpeakerUrl, setNewSpeakerUrl] = useState("");
   const [newTags, setNewTags] = useState<string[]>([]);
   const [newRequiredRoomTags, setNewRequiredRoomTags] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
@@ -39,6 +58,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editSpeakerName, setEditSpeakerName] = useState("");
+  const [editSpeakerTagline, setEditSpeakerTagline] = useState("");
+  const [editSpeakerUrl, setEditSpeakerUrl] = useState("");
   const [editTagsText, setEditTagsText] = useState("");
 
   const availableRoomTags = useMemo(() => {
@@ -57,6 +78,7 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
         t.title.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
         t.speakerName.toLowerCase().includes(q) ||
+        t.speakerTagline.toLowerCase().includes(q) ||
         t.tags.some((tag) => tag.toLowerCase().includes(q))
     );
   }, [event.topics, search]);
@@ -101,6 +123,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
           description: newDescription.trim() || undefined,
           speakerName: newSpeakerName.trim() || undefined,
           speakerEmail: newSpeakerEmail.trim() || undefined,
+          speakerTagline: newSpeakerTagline.trim() || undefined,
+          speakerUrl: newSpeakerUrl.trim() || undefined,
           tags: newTags,
           requiredRoomTags: newRequiredRoomTags,
         }),
@@ -114,6 +138,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
       setNewDescription("");
       setNewSpeakerName("");
       setNewSpeakerEmail("");
+      setNewSpeakerTagline("");
+      setNewSpeakerUrl("");
       setNewTags([]);
       setNewRequiredRoomTags([]);
       setShowAddForm(false);
@@ -155,6 +181,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
     setEditTitle(topic.title);
     setEditDescription(topic.description);
     setEditSpeakerName(topic.speakerName);
+    setEditSpeakerTagline(topic.speakerTagline || "");
+    setEditSpeakerUrl(topic.speakerUrl || "");
     setEditTagsText(topic.tags.join(", "));
   }
 
@@ -174,6 +202,8 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
           title: editTitle.trim(),
           description: editDescription.trim(),
           speakerName: editSpeakerName.trim(),
+          speakerTagline: editSpeakerTagline.trim(),
+          speakerUrl: editSpeakerUrl.trim(),
           tags,
         }),
       });
@@ -240,11 +270,38 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
                   <p className="text-sm font-bold text-slate-900">
                     {topic.title}
                   </p>
-                  {topic.speakerName && (
-                    <p className="mt-0.5 text-xs font-medium text-slate-500">
-                      Speaker: {topic.speakerName}
-                      {topic.speakerEmail ? ` (${topic.speakerEmail})` : ""}
-                    </p>
+                  {(topic.speakerName ||
+                    topic.speakerTagline ||
+                    topic.speakerUrl) && (
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-500">
+                      {topic.speakerName && (
+                        <span className="font-medium text-zinc-700">
+                          Speaker: {topic.speakerName}
+                          {topic.speakerEmail ? ` (${topic.speakerEmail})` : ""}
+                        </span>
+                      )}
+                      {topic.speakerTagline && (
+                        <span className="text-zinc-500">
+                          {topic.speakerName ? "· " : ""}
+                          {topic.speakerTagline}
+                        </span>
+                      )}
+                      {(() => {
+                        const href = getSafeExternalUrl(topic.speakerUrl);
+                        if (!href) return null;
+                        return (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+                          >
+                            {getDisplayUrl(topic.speakerUrl)}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        );
+                      })()}
+                    </div>
                   )}
                   {topic.description && (
                     <p className="mt-1 text-xs text-slate-600">
@@ -369,7 +426,7 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-zinc-700">
                 Speaker Email
               </label>
               <input
@@ -377,7 +434,37 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
                 value={newSpeakerEmail}
                 onChange={(e) => setNewSpeakerEmail(e.target.value)}
                 placeholder="Optional (used for conflict detection)"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700">
+                Short role / bio{" "}
+                <span className="font-normal text-zinc-400">(optional)</span>
+              </label>
+              <input
+                type="text"
+                maxLength={120}
+                value={newSpeakerTagline}
+                onChange={(e) => setNewSpeakerTagline(e.target.value)}
+                placeholder="e.g. Staff Engineer at Acme"
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-700">
+                Speaker link{" "}
+                <span className="font-normal text-zinc-400">(optional)</span>
+              </label>
+              <input
+                type="url"
+                maxLength={300}
+                value={newSpeakerUrl}
+                onChange={(e) => setNewSpeakerUrl(e.target.value)}
+                placeholder="Speaker link — LinkedIn, GitHub, or website"
+                className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
 
@@ -503,14 +590,30 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
                           value={editTitle}
                           onChange={(e) => setEditTitle(e.target.value)}
                           placeholder="Title"
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold focus:border-indigo-500 focus:outline-none"
+                          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-semibold text-zinc-950 focus:border-blue-600 focus:outline-none"
                         />
                         <input
                           type="text"
                           value={editSpeakerName}
                           onChange={(e) => setEditSpeakerName(e.target.value)}
                           placeholder="Speaker name"
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm text-zinc-950 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          maxLength={120}
+                          value={editSpeakerTagline}
+                          onChange={(e) => setEditSpeakerTagline(e.target.value)}
+                          placeholder="Short role / bio (optional)"
+                          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-950 focus:border-blue-600 focus:outline-none"
+                        />
+                        <input
+                          type="url"
+                          maxLength={300}
+                          value={editSpeakerUrl}
+                          onChange={(e) => setEditSpeakerUrl(e.target.value)}
+                          placeholder="Speaker link — LinkedIn, GitHub, or website"
+                          className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs text-zinc-950 focus:border-blue-600 focus:outline-none"
                         />
                       </div>
                       <textarea
@@ -562,10 +665,39 @@ export function TopicsTab({ event, onRefresh }: TopicsTabProps) {
                           <p className="text-sm font-bold text-slate-900">
                             {topic.title}
                           </p>
-                          {topic.speakerName && (
-                            <p className="mt-0.5 text-xs font-medium text-slate-500">
-                              {topic.speakerName}
-                            </p>
+                          {(topic.speakerName ||
+                            topic.speakerTagline ||
+                            topic.speakerUrl) && (
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-500">
+                              {topic.speakerName && (
+                                <span className="font-medium text-zinc-700">
+                                  {topic.speakerName}
+                                </span>
+                              )}
+                              {topic.speakerTagline && (
+                                <span className="text-zinc-500">
+                                  {topic.speakerName ? "· " : ""}
+                                  {topic.speakerTagline}
+                                </span>
+                              )}
+                              {(() => {
+                                const href = getSafeExternalUrl(
+                                  topic.speakerUrl
+                                );
+                                if (!href) return null;
+                                return (
+                                  <a
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+                                  >
+                                    {getDisplayUrl(topic.speakerUrl)}
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                );
+                              })()}
+                            </div>
                           )}
                           {topic.description && (
                             <p className="mt-1 text-xs text-slate-600">

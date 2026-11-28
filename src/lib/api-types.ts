@@ -34,6 +34,8 @@ export interface TopicDTO {
   description: string;
   speakerName: string;
   speakerEmail?: string | null;
+  speakerTagline: string;
+  speakerUrl: string;
   tags: string[];
   requiredRoomTags: string[];
   status: "pending" | "approved" | "rejected";
@@ -81,6 +83,26 @@ export interface HostEventSummaryDTO {
   updatedAt: string;
 }
 
+export interface TopicFeedbackSummaryDTO {
+  topicId: string;
+  topicTitle: string;
+  speakerName: string;
+  averageRating: number;
+  count: number;
+  comments: Array<{
+    id: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+  }>;
+}
+
+export interface EventFeedbackSummaryDTO {
+  totalResponses: number;
+  averageRating: number | null;
+  byTopic: TopicFeedbackSummaryDTO[];
+}
+
 export interface HostEventDetailDTO {
   id: string;
   slug: string;
@@ -89,6 +111,7 @@ export interface HostEventDetailDTO {
   location: string;
   eventDate: string;
   timezone: string;
+  hostIsPro: boolean;
   settings: EventSettings;
   submissionsOpen: boolean;
   submissionsCloseAt: string | null;
@@ -113,6 +136,7 @@ export interface HostEventDetailDTO {
   topics: TopicDTO[];
   schedule: ScheduleEntryDTO[];
   diagnostics: ScheduleDiagnosticsDTO;
+  feedbackSummary: EventFeedbackSummaryDTO;
 }
 
 export interface PublicEventStateDTO {
@@ -144,6 +168,7 @@ export interface PublicEventStateDTO {
       brandAccentColor: string;
       brandLogoUrl: string | null;
       hideCampiBranding: boolean;
+      allowSessionFeedback: boolean;
     };
   };
   effective: {
@@ -164,6 +189,7 @@ export interface PublicEventStateDTO {
     votedTopicIds: string[];
     votesRemaining: number | null;
     submittedTopicCount: number;
+    feedbackByTopicId: Record<string, { rating: number; comment: string }>;
   };
   rooms: RoomDTO[];
   timeSlots: TimeSlotDTO[];

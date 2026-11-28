@@ -4,12 +4,15 @@ import {
   events,
   rooms,
   scheduleEntries,
+  sessionFeedback,
   timeSlots,
   topics,
+  users,
   voters,
   votes,
 } from "@/db/schema";
 import type {
+  EventFeedbackSummaryDTO,
   HostEventDetailDTO,
   HostEventSummaryDTO,
   PublicEventStateDTO,
@@ -17,8 +20,10 @@ import type {
   ScheduleEntryDTO,
   TimeSlotDTO,
   TopicDTO,
+  TopicFeedbackSummaryDTO,
 } from "@/lib/api-types";
 import { computeEventEffectiveState } from "@/lib/event-state";
+import { isProHostEmail } from "@/lib/pro";
 import {
   evaluateScheduleDiagnostics,
   type SchedulerInput,
@@ -124,35 +129,49 @@ export async function loadHostEventDetail(
     return null;
   }
 
-  const [roomRows, slotRows, topicRows, voteRows, scheduleRows] = await Promise.all([
-    db
-      .select()
-      .from(rooms)
-      .where(eq(rooms.eventId, eventId))
-      .orderBy(asc(rooms.sortOrder), asc(rooms.name)),
-    db
-      .select()
-      .from(timeSlots)
-      .where(eq(timeSlots.eventId, eventId))
-      .orderBy(
-        asc(timeSlots.dayNumber),
-        asc(timeSlots.sortOrder),
-        asc(timeSlots.startTime)
-      ),
-    db
-      .select()
-      .from(topics)
-      .where(eq(topics.eventId, eventId))
-      .orderBy(desc(topics.createdAt)),
-    db
-      .select({ topicId: votes.topicId, voterId: votes.voterId })
-      .from(votes)
-      .where(eq(votes.eventId, eventId)),
-    db
-      .select()
-      .from(scheduleEntries)
-      .where(eq(scheduleEntries.eventId, eventId)),
-  ]);
+  const [hostRow, roomRows, slotRows, topicRows, voteRows, scheduleRows, feedbackRows] =
+    await Promise.all([
+      db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, hostId))
+        .limit(1)
+        .then((rows) => rows[0] ?? null),
+      db
+        .select()
+        .from(rooms)
+        .where(eq(rooms.eventId, eventId))
+        .orderBy(asc(rooms.sortOrder), asc(rooms.name)),
+      db
+        .select()
+        .from(timeSlots)
+        .where(eq(timeSlots.eventId, eventId))
+        .orderBy(
+          asc(timeSlots.dayNumber),
+          asc(timeSlots.sortOrder),
+          asc(timeSlots.startTime)
+        ),
+      db
+        .select()
+        .from(topics)
+        .where(eq(topics.eventId, eventId))
+        .orderBy(desc(topics.createdAt)),
+      db
+        .select({ topicId: votes.topicId, voterId: votes.voterId })
+        .from(votes)
+        .where(eq(votes.eventId, eventId)),
+      db
+        .select()
+        .from(scheduleEntries)
+        .where(eq(scheduleEntries.eventId, eventId)),
+      db
+        .select()
+        .from(sessionFeedback)
+        .where(eq(sessionFeedback.eventId, eventId))
+        .orderBy(desc(sessionFeedback.createdAt)),
+    ]);
+
+  const hostIsPro = isProHostEmail(hostRow?.email);
 
   const votersByTopic = new Map<string, string[]>();
   const uniqueVoters = new Set<string>();
@@ -203,6 +222,8 @@ export async function loadHostEventDetail(
       description: t.description,
       speakerName: t.speakerName,
       speakerEmail: t.speakerEmail,
+      speakerTagline: t.speakerTagline ?? "",
+      speakerUrl: t.speakerUrl ?? "",
       tags: t.tags ?? [],
       requiredRoomTags: t.requiredRoomTags ?? [],
       status: t.status as "pending" | "approved" | "rejected",
@@ -259,6 +280,59 @@ export async function loadHostEventDetail(
 
   const pendingTopics = topicRows.filter((t) => t.status === "pending").length;
 
+  const topicById = new Map(topicRows.map((t) => [t.id, t]));
+  const feedbackByTopicMap = new Map<
+    string,
+    {
+      sum: number;
+      count: number;
+      comments: TopicFeedbackSummaryDTO["comments"];
+    }
+  >();
+  let totalRatingSum = 0;
+
+  for (const fb of feedbackRows) {
+    totalRatingSum += fb.rating;
+    let bucket = feedbackByTopicMap.get(fb.topicId);
+    if (!bucket) {
+      bucket = { sum: 0, count: 0, comments: [] };
+      feedbackByTopicMap.set(fb.topicId, bucket);
+    }
+    bucket.sum += fb.rating;
+    bucket.count += 1;
+    if (fb.comment.trim()) {
+      bucket.comments.push({
+        id: fb.id,
+        rating: fb.rating,
+        comment: fb.comment,
+        createdAt: fb.createdAt.toISOString(),
+      });
+    }
+  }
+
+  const byTopic: TopicFeedbackSummaryDTO[] = Array.from(feedbackByTopicMap.entries())
+    .map(([topicId, bucket]) => {
+      const topic = topicById.get(topicId);
+      return {
+        topicId,
+        topicTitle: topic?.title ?? "Untitled session",
+        speakerName: topic?.speakerName ?? "",
+        averageRating: Math.round((bucket.sum / bucket.count) * 10) / 10,
+        count: bucket.count,
+        comments: bucket.comments,
+      };
+    })
+    .sort((a, b) => b.count - a.count || b.averageRating - a.averageRating);
+
+  const feedbackSummary: EventFeedbackSummaryDTO = {
+    totalResponses: feedbackRows.length,
+    averageRating:
+      feedbackRows.length > 0
+        ? Math.round((totalRatingSum / feedbackRows.length) * 10) / 10
+        : null,
+    byTopic,
+  };
+
   return {
     id: event.id,
     slug: event.slug,
@@ -267,6 +341,7 @@ export async function loadHostEventDetail(
     location: event.location,
     eventDate: event.eventDate,
     timezone: event.timezone,
+    hostIsPro,
     settings,
     submissionsOpen: event.submissionsOpen,
     submissionsCloseAt: event.submissionsCloseAt
@@ -289,6 +364,7 @@ export async function loadHostEventDetail(
     topics: topicDtos,
     schedule: scheduleDtos,
     diagnostics,
+    feedbackSummary,
   };
 }
 
@@ -321,7 +397,7 @@ export async function loadPublicEventState(
     } as unknown as PublicEventStateDTO;
   }
 
-  const [roomRows, slotRows, topicRows, voteRows, scheduleRows, voterRow] =
+  const [roomRows, slotRows, topicRows, voteRows, scheduleRows, voterRow, voterFeedbackRows] =
     await Promise.all([
       db
         .select()
@@ -360,6 +436,21 @@ export async function loadPublicEventState(
             .limit(1)
             .then((rows) => rows[0] ?? null)
         : Promise.resolve(null),
+      voterId
+        ? db
+            .select({
+              topicId: sessionFeedback.topicId,
+              rating: sessionFeedback.rating,
+              comment: sessionFeedback.comment,
+            })
+            .from(sessionFeedback)
+            .where(
+              and(
+                eq(sessionFeedback.eventId, event.id),
+                eq(sessionFeedback.voterId, voterId)
+              )
+            )
+        : Promise.resolve([]),
     ]);
 
   const settings = parseEventSettings(event.settings);
@@ -407,6 +498,8 @@ export async function loadPublicEventState(
       title: t.title,
       description: t.description,
       speakerName: t.speakerName,
+      speakerTagline: t.speakerTagline ?? "",
+      speakerUrl: t.speakerUrl ?? "",
       tags: t.tags ?? [],
       requiredRoomTags: t.requiredRoomTags ?? [],
       status: t.status as "pending" | "approved" | "rejected",
@@ -421,6 +514,16 @@ export async function loadPublicEventState(
     settings.voteLimitMode === "fixed"
       ? Math.max(0, settings.maxVotesPerVoter - votedTopicIds.length)
       : null;
+
+  const feedbackByTopicId: Record<string, { rating: number; comment: string }> = {};
+  if (voterRow) {
+    for (const fb of voterFeedbackRows) {
+      feedbackByTopicId[fb.topicId] = {
+        rating: fb.rating,
+        comment: fb.comment,
+      };
+    }
+  }
 
   return {
     version: event.version,
@@ -452,6 +555,7 @@ export async function loadPublicEventState(
         brandAccentColor: settings.brandAccentColor,
         brandLogoUrl: settings.brandLogoUrl,
         hideCampiBranding: settings.hideCampiBranding,
+        allowSessionFeedback: settings.allowSessionFeedback,
       },
     },
     effective,
@@ -473,6 +577,7 @@ export async function loadPublicEventState(
       votedTopicIds,
       votesRemaining,
       submittedTopicCount,
+      feedbackByTopicId,
     },
     rooms: roomRows.map((r) => ({
       id: r.id,

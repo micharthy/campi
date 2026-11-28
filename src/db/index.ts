@@ -102,6 +102,8 @@ CREATE TABLE IF NOT EXISTS topics (
   description TEXT NOT NULL DEFAULT '',
   speaker_name TEXT NOT NULL DEFAULT '',
   speaker_email TEXT,
+  speaker_tagline TEXT NOT NULL DEFAULT '',
+  speaker_url TEXT NOT NULL DEFAULT '',
   speaker_key TEXT NOT NULL DEFAULT '',
   tags JSONB NOT NULL DEFAULT '[]'::jsonb,
   required_room_tags JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -136,6 +138,22 @@ CREATE TABLE IF NOT EXISTS schedule_entries (
   CONSTRAINT schedule_event_cell_unique_idx UNIQUE (event_id, room_id, time_slot_id)
 );
 CREATE INDEX IF NOT EXISTS schedule_event_id_idx ON schedule_entries (event_id);
+
+ALTER TABLE topics ADD COLUMN IF NOT EXISTS speaker_tagline TEXT NOT NULL DEFAULT '';
+ALTER TABLE topics ADD COLUMN IF NOT EXISTS speaker_url TEXT NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS session_feedback (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  topic_id UUID NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  voter_id UUID NOT NULL REFERENCES voters(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL,
+  comment TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT session_feedback_topic_voter_unique_idx UNIQUE (topic_id, voter_id)
+);
+CREATE INDEX IF NOT EXISTS session_feedback_event_id_idx ON session_feedback (event_id);
 `;
 
 interface GlobalDbState {

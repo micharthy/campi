@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, Loader2, Save, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Globe,
+  Loader2,
+  Lock,
+  Save,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import type { HostEventDetailDTO } from "@/lib/api-types";
 import type { EventSettings } from "@/lib/settings";
 
@@ -24,6 +34,7 @@ const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
   const router = useRouter();
+  const isPro = event.hostIsPro;
 
   // Event basics
   const [title, setTitle] = useState(event.title);
@@ -51,6 +62,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
   const [deleting, setDeleting] = useState(false);
 
   function selectAccentColor(hex: string) {
+    if (!isPro) return;
     const normalized = hex.toUpperCase();
     setAccentHexInput(normalized);
     if (HEX_COLOR_RE.test(normalized)) {
@@ -234,16 +246,48 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
 
       {/* Branding & White-Label */}
       <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold text-zinc-950">
-            Branding &amp; White-Label
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold text-zinc-950">
+              Branding &amp; White-Label
+            </h2>
+            {isPro ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <Check className="h-3 w-3" />
+                Pro active
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-inset ring-blue-200">
+                <Sparkles className="h-3 w-3" />
+                PRO
+              </span>
+            )}
+          </div>
           <span className="font-mono text-[11px] text-zinc-500">
             Applies to public page &amp; projector
           </span>
         </div>
 
-        <div className="mt-4 space-y-5">
+        {!isPro && (
+          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-blue-200 bg-blue-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+              <p className="text-xs leading-relaxed text-zinc-700">
+                Custom branding, white-labeling, and custom domains are
+                available on Campi Pro. Contact us to unlock Pro for your
+                account.
+              </p>
+            </div>
+            <a
+              href="mailto:contact@campi.fyi?subject=Campi%20Pro%20Inquiry"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-700"
+            >
+              Request Pro access &rarr;
+            </a>
+          </div>
+        )}
+
+        <div className={`mt-4 space-y-5 ${!isPro ? "opacity-60" : ""}`}>
           {/* Accent Color */}
           <div>
             <label className="block text-xs font-semibold text-zinc-700">
@@ -258,9 +302,10 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                   <button
                     key={preset.hex}
                     type="button"
+                    disabled={!isPro}
                     onClick={() => selectAccentColor(preset.hex)}
                     title={`${preset.name} (${preset.hex})`}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed ${
                       isSelected
                         ? "border-zinc-950 bg-zinc-50 text-zinc-950"
                         : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
@@ -278,6 +323,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
               <div className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1">
                 <input
                   type="color"
+                  disabled={!isPro}
                   aria-label="Pick custom accent color"
                   value={
                     HEX_COLOR_RE.test(settings.brandAccentColor)
@@ -285,10 +331,11 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                       : "#2563EB"
                   }
                   onChange={(e) => selectAccentColor(e.target.value)}
-                  className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
+                  className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent p-0 disabled:cursor-not-allowed"
                 />
                 <input
                   type="text"
+                  disabled={!isPro}
                   aria-label="Accent color hex code"
                   maxLength={7}
                   value={accentHexInput}
@@ -303,7 +350,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                     }
                   }}
                   placeholder="#2563EB"
-                  className="w-20 bg-transparent font-mono text-xs uppercase text-zinc-950 focus:outline-none"
+                  className="w-20 bg-transparent font-mono text-xs uppercase text-zinc-950 focus:outline-none disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -321,6 +368,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
             <input
               id="brand-logo-url"
               type="url"
+              disabled={!isPro}
               value={settings.brandLogoUrl ?? ""}
               onChange={(e) => {
                 setLogoPreviewError(false);
@@ -330,7 +378,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                 });
               }}
               placeholder="https://example.org/logo.svg"
-              className={inputClassName}
+              className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-zinc-50`}
             />
 
             {settings.brandLogoUrl?.trim() && (
@@ -358,9 +406,12 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           {/* Hide Campi Branding */}
-          <label className="flex items-start gap-3">
+          <label
+            className={`flex items-start gap-3 ${!isPro ? "cursor-not-allowed" : ""}`}
+          >
             <input
               type="checkbox"
+              disabled={!isPro}
               checked={settings.hideCampiBranding}
               onChange={(e) =>
                 setSettings({
@@ -368,7 +419,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                   hideCampiBranding: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600 disabled:cursor-not-allowed"
             />
             <span>
               <span className="block text-sm font-semibold text-zinc-950">
@@ -380,6 +431,49 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
               </span>
             </span>
           </label>
+        </div>
+
+        {/* Custom Domain */}
+        <div className="mt-5 border-t border-zinc-100 pt-5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="custom-domain-preview"
+              className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700"
+            >
+              <Globe className="h-3.5 w-3.5 text-zinc-400" />
+              Custom Domain
+            </label>
+            <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-inset ring-blue-200">
+              PRO
+            </span>
+          </div>
+          <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              id="custom-domain-preview"
+              type="text"
+              disabled
+              value=""
+              placeholder="schedule.yourdomain.com"
+              className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-sm text-zinc-500 placeholder:text-zinc-400 disabled:cursor-not-allowed"
+            />
+            <a
+              href="mailto:contact@campi.fyi?subject=Campi%20Custom%20Domain%20Setup"
+              className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950"
+            >
+              contact@campi.fyi
+              <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" />
+            </a>
+          </div>
+          <p className="mt-1.5 text-xs text-zinc-500">
+            Point your own domain to your Barcamp &mdash; email{" "}
+            <a
+              href="mailto:contact@campi.fyi?subject=Campi%20Custom%20Domain%20Setup"
+              className="font-medium text-blue-600 hover:underline"
+            >
+              contact@campi.fyi
+            </a>{" "}
+            to set up.
+          </p>
         </div>
       </section>
 
@@ -575,27 +669,52 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           )}
         </div>
 
-        <label className="mt-4 flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={settings.showVoteCountsDuringVoting}
-            onChange={(e) =>
-              setSettings({
-                ...settings,
-                showVoteCountsDuringVoting: e.target.checked,
-              })
-            }
-            className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
-          />
-          <span>
-            <span className="block text-sm font-semibold text-zinc-950">
-              Show live vote counts to attendees during voting
+        <div className="mt-4 space-y-4">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={settings.showVoteCountsDuringVoting}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  showVoteCountsDuringVoting: e.target.checked,
+                })
+              }
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-zinc-950">
+                Show live vote counts to attendees during voting
+              </span>
+              <span className="block text-xs text-zinc-500">
+                Keep unchecked to prevent bandwagon bias while voting is open.
+              </span>
             </span>
-            <span className="block text-xs text-zinc-500">
-              Keep unchecked to prevent bandwagon bias while voting is open.
+          </label>
+
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={settings.allowSessionFeedback}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  allowSessionFeedback: e.target.checked,
+                })
+              }
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-zinc-950">
+                Attendee Session Feedback
+              </span>
+              <span className="block text-xs text-zinc-500">
+                Allow attendees to rate sessions and send private feedback to
+                hosts once the schedule is published.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </section>
 
       {/* Attendee Identity & Access */}
@@ -676,6 +795,10 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
             <p className="mt-1 text-xs text-rose-700/80">
               Permanently delete this Barcamp, including all topics, votes,
               rooms, and schedule entries.
+            </p>
+            <p className="mt-2 text-xs text-zinc-500">
+              Past events are automatically deleted 90 days after the event date
+              (or 90 days of inactivity) to release event URLs.
             </p>
           </div>
 

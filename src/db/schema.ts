@@ -152,6 +152,8 @@ export const topics = pgTable(
     description: text("description").default("").notNull(),
     speakerName: text("speaker_name").default("").notNull(),
     speakerEmail: text("speaker_email"),
+    speakerTagline: text("speaker_tagline").default("").notNull(),
+    speakerUrl: text("speaker_url").default("").notNull(),
     speakerKey: text("speaker_key").default("").notNull(),
     tags: jsonb("tags").$type<string[]>().default([]).notNull(),
     requiredRoomTags: jsonb("required_room_tags").$type<string[]>().default([]).notNull(),
@@ -213,5 +215,29 @@ export const scheduleEntries = pgTable(
     uniqueIndex("schedule_event_topic_unique_idx").on(t.eventId, t.topicId),
     uniqueIndex("schedule_event_cell_unique_idx").on(t.eventId, t.roomId, t.timeSlotId),
     index("schedule_event_id_idx").on(t.eventId),
+  ]
+);
+
+export const sessionFeedback = pgTable(
+  "session_feedback",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    topicId: uuid("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    voterId: uuid("voter_id")
+      .notNull()
+      .references(() => voters.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    comment: text("comment").default("").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("session_feedback_topic_voter_unique_idx").on(t.topicId, t.voterId),
+    index("session_feedback_event_id_idx").on(t.eventId),
   ]
 );

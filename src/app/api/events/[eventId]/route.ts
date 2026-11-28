@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { events } from "@/db/schema";
 import { getCurrentHost } from "@/lib/auth";
 import { loadHostEventDetail } from "@/lib/event-queries";
+import { isProHostEmail } from "@/lib/pro";
 import { EventSettingsSchema, parseEventSettings } from "@/lib/settings";
 import { slugify } from "@/lib/utils";
 
@@ -111,6 +112,14 @@ export async function PATCH(
       );
     }
     nextSettings = merged.data;
+    if (!isProHostEmail(host.email)) {
+      nextSettings = {
+        ...nextSettings,
+        brandAccentColor: "#2563EB",
+        brandLogoUrl: null,
+        hideCampiBranding: false,
+      };
+    }
   }
 
   let nextSlug = existing.slug;
