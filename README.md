@@ -9,6 +9,9 @@ Open-source Barcamp topic voting and scheduling tool — live at **[campi.fyi](h
 - **Flexible Voting & Identity**: Keep voting closed until submissions end, always open, or manually controlled; unlimited "Interested" votes or fixed vote budgets; zero-friction anonymous voting or email-verified magic links; optional room join PIN and topic moderation queue.
 - **Single Persistent QR Code + Projector Display**: One URL (`/e/[slug]`) transitions smoothly from *Propose Topics* → *Vote* → *Live Schedule*, paired with a high-contrast `/e/[slug]/display` projector screen.
 - **Smart Auto-Scheduler**: Places high-demand sessions in the largest rooms while spreading out overlapping voter interests and keeping speakers from being double-booked, with interactive click-to-swap and pin/unpin overrides before publishing.
+- **Private Session Feedback & Speaker Links**: Attendees can rate published sessions (1–5 stars + optional private notes to the host), and speakers can attach a short role tagline and profile link.
+- **Event Visibility & Auto-Retention**: Choose `draft`, `unlisted`, or `public` visibility per event (with an auto-activating homepage directory once ≥ 8 upcoming public events exist). Past events are automatically cleaned up 90 days after the event date via Vercel Cron.
+- **White-Labeling (Pro)**: Custom accent colors, event logos, hidden Campi branding, and custom domain support via `PRO_HOST_EMAILS`.
 - **Personal Agenda & Calendar Export**: Attendees can filter to sessions they voted for and download `.ics` calendar files.
 
 ## Quickstart (Local Dev)
@@ -34,8 +37,11 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DATABASE_URL` | Your Neon PostgreSQL connection string |
 | `AUTH_SECRET` | Random 32+ character secret |
 | `RESEND_API_KEY` | Your Resend API key (or use `SMTP_*` vars) |
-| `EMAIL_FROM` | `Campi <noreply@campi.fyi>` |
+| `EMAIL_FROM` | `Campi <noreply@mail.campi.fyi>` |
 | `AUTH_DEV_PREVIEW` | `false` |
+| `PRO_HOST_EMAILS` | *(optional)* Comma-separated host emails with Pro branding unlocked |
+| `CRON_SECRET` | *(optional)* Secret for `/api/cron/cleanup` (daily 90-day retention) |
+| `IMPRINT_NAME` / `IMPRINT_ADDRESS` / `IMPRINT_EMAIL` | *(optional)* Legal notice & privacy contact overrides |
 
 Campi automatically bootstraps its PostgreSQL tables on first request, or you can run `pnpm db:push` against your Neon database.
 
