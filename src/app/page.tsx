@@ -6,9 +6,11 @@ import {
   Coffee,
   GitBranch,
   LayoutGrid,
+  MessageSquareText,
   Monitor,
   Palette,
   QrCode,
+  UserCheck,
   Users,
   Vote,
 } from "lucide-react";
@@ -313,48 +315,71 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: CalendarClock,
                 title: "Weeks-ahead or same-day proposals",
                 description:
-                  "Share a direct proposal link with a calendar deadline before the event, or keep pitching spontaneous in the room—and choose whether voting opens immediately or after submissions close.",
+                  "Share a direct proposal link with a calendar deadline before the event, or keep pitching spontaneous in the room—and choose whether voting opens right away or after submissions close.",
+                badge: null as string | null,
               },
               {
                 icon: Users,
                 title: "Zero-friction mobile voting",
                 description:
                   "Attendees scan and vote with one tap. Want tighter controls? Switch on email magic-link verification, a fixed vote budget, or a venue join PIN.",
+                badge: null,
               },
               {
                 icon: Monitor,
                 title: "Big-screen projector mode",
                 description:
                   "A dedicated high-contrast display view shows your QR code, live countdown, and incoming topics—then automatically switches to the full room-by-time schedule once published.",
+                badge: null,
+              },
+              {
+                icon: MessageSquareText,
+                title: "Private session feedback",
+                description:
+                  "Once the schedule is live, attendees can rate sessions (1–5 stars) and send short private notes straight to the host dashboard to help improve future events.",
+                badge: null,
+              },
+              {
+                icon: UserCheck,
+                title: "Speaker links & personal agendas",
+                description:
+                  "Speakers can include a short role tagline and LinkedIn, GitHub, or website link—no accounts required. Attendees can filter to their voted sessions and export to .ics.",
+                badge: null,
               },
               {
                 icon: Palette,
-                title: "Custom event branding",
+                title: "Custom branding & white-labeling",
                 description:
-                  "Match your Barcamp's look with a custom accent color, your own event logo, and an option to hide Campi branding on attendee and projector screens.",
+                  "Match your Barcamp with a custom accent color, your own logo, hidden Campi attribution, and custom domain support on request via contact@campi.fyi.",
+                badge: "Pro",
               },
             ].map((feature) => (
               <div
                 key={feature.title}
-                className="flex gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-6"
+                className="flex flex-col rounded-2xl border border-zinc-200 bg-zinc-50/60 p-6"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-blue-600 shadow-xs">
-                  <feature.icon className="h-5 w-5" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-blue-600 shadow-xs">
+                    <feature.icon className="h-5 w-5" />
+                  </div>
+                  {feature.badge && (
+                    <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+                      {feature.badge}
+                    </span>
+                  )}
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-zinc-950">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                    {feature.description}
-                  </p>
-                </div>
+                <h3 className="mt-4 text-base font-bold text-zinc-950">
+                  {feature.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
