@@ -30,27 +30,27 @@ interface EventConsoleProps {
 const PHASE_BADGES: Record<EventPhase, { label: string; className: string }> = {
   setup: {
     label: "Setup",
-    className: "bg-stone-100 text-stone-700 ring-stone-200",
+    className: "bg-zinc-100 text-zinc-700 ring-zinc-200",
   },
   submissions: {
     label: "Submissions Open",
-    className: "bg-[#FBF2EE] text-[#B83E1C] ring-[#E8C8BC]",
+    className: "bg-sky-50 text-sky-700 ring-sky-200",
   },
   submissions_and_voting: {
     label: "Proposals & Voting",
-    className: "bg-[#FDF8E7] text-amber-900 ring-[#E6D7A3]",
+    className: "bg-amber-50 text-amber-800 ring-amber-200",
   },
   voting: {
     label: "Voting Live",
-    className: "bg-[#FBF2EE] text-[#D94E28] ring-[#E8C8BC]",
+    className: "bg-blue-50 text-blue-700 ring-blue-200",
   },
   scheduling: {
     label: "Scheduling",
-    className: "bg-stone-100 text-[#161614] ring-stone-300",
+    className: "bg-zinc-100 text-zinc-900 ring-zinc-300",
   },
   published: {
     label: "Published",
-    className: "bg-[#F2F6F0] text-[#264E36] ring-[#D2E0CC]",
+    className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   },
 };
 
@@ -105,25 +105,25 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#161614]">
+    <div className="min-h-screen bg-zinc-50 text-zinc-950">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#E5E2DC] bg-[#FAF9F5]/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs font-medium text-stone-600 transition hover:border-stone-400 hover:text-[#161614]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Dashboard</span>
               </Link>
 
-              <span className="hidden h-5 w-px bg-[#E5E2DC] sm:block" />
+              <span className="hidden h-5 w-px bg-zinc-200 sm:block" />
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="truncate text-base font-bold tracking-tight text-[#161614] sm:text-lg">
+                  <h1 className="truncate text-base font-bold tracking-tight text-zinc-950 sm:text-lg">
                     {event.title}
                   </h1>
                   <span
@@ -149,7 +149,7 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
                 href={`/e/${event.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-stone-400 hover:text-[#161614]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Public</span>
@@ -158,7 +158,7 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
                 href={`/e/${event.slug}/display`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#161614] px-3 py-1.5 text-xs font-medium text-[#FAF9F5] transition hover:bg-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-zinc-800"
               >
                 <Monitor className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Projector</span>
@@ -187,18 +187,18 @@ export function EventConsole({ initialEvent }: EventConsoleProps) {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition sm:text-sm ${
                     active
-                      ? "border-[#D94E28] text-[#161614]"
-                      : "border-transparent text-stone-500 hover:border-stone-300 hover:text-[#161614]"
+                      ? "border-blue-600 text-zinc-950"
+                      : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-950"
                   }`}
                 >
                   <tab.icon
                     className={`h-4 w-4 ${
-                      active ? "text-[#D94E28]" : "text-stone-400"
+                      active ? "text-blue-600" : "text-zinc-400"
                     }`}
                   />
                   <span>{tab.label}</span>
                   {tab.badge !== undefined && (
-                    <span className="rounded-md bg-[#FBF2EE] px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#D94E28] ring-1 ring-inset ring-[#E8C8BC]">
+                    <span className="rounded-md bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-blue-700 ring-1 ring-inset ring-blue-200">
                       {tab.badge}
                     </span>
                   )}

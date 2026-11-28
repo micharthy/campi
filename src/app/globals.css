@@ -3,9 +3,6 @@
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-  --color-paper: #FAF9F5;
-  --color-ink: #161614;
-  --color-terracotta: #D94E28;
 }
 
 @layer base {
@@ -15,8 +12,6 @@
   }
 
   body {
-    background-color: #FAF9F5;
-    color: #161614;
-    @apply antialiased;
+    @apply bg-zinc-50 text-zinc-950 antialiased;
   }
 }

@@ -30,7 +30,7 @@ export const EventSettingsSchema = z.object({
   brandAccentColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#D94E28"),
+    .default("#2563EB"),
   brandLogoUrl: z
     .string()
     .trim()

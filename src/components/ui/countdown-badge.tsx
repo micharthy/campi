@@ -75,8 +75,8 @@ export function CountdownBadge({
       <span
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
           isDark
-            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
-            : "border-[#E5E2DC] bg-white text-[#161614]"
+            ? "border-zinc-700 bg-zinc-900 text-zinc-50"
+            : "border-zinc-200 bg-white text-zinc-950"
         }`}
       >
         <Clock className="h-3.5 w-3.5 opacity-70" />
@@ -107,8 +107,8 @@ export function CountdownBadge({
       <span
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
           isDark
-            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
-            : "border-[#E5E2DC] bg-white text-[#161614]"
+            ? "border-zinc-700 bg-zinc-900 text-zinc-50"
+            : "border-zinc-200 bg-white text-zinc-950"
         }`}
       >
         <Clock className="h-3.5 w-3.5 opacity-70" />
@@ -132,8 +132,8 @@ export function CountdownBadge({
             ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
             : "border-amber-300 bg-amber-50 text-amber-900"
           : isDark
-            ? "border-stone-700 bg-stone-900 text-[#FAF9F5]"
-            : "border-[#E5E2DC] bg-white text-[#161614]"
+            ? "border-zinc-700 bg-zinc-900 text-zinc-50"
+            : "border-zinc-200 bg-white text-zinc-950"
       }`}
     >
       <Clock className="h-3.5 w-3.5 opacity-80" />

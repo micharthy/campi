@@ -44,8 +44,8 @@ const PHASE_META: Record<
 > = {
   setup: {
     label: "Coming Soon",
-    className: "bg-stone-100 text-stone-700 border-[#E5E2DC]",
-    dotClass: "bg-stone-400",
+    className: "bg-zinc-100 text-zinc-700 border-zinc-200",
+    dotClass: "bg-zinc-400",
   },
   submissions: {
     label: "Submissions Open",
@@ -54,13 +54,13 @@ const PHASE_META: Record<
   },
   submissions_and_voting: {
     label: "Submit & Vote",
-    className: "bg-[#F5F2EB] text-[#161614] border-[#E5E2DC]",
-    dotClass: "bg-[#D94E28]",
+    className: "bg-zinc-100 text-zinc-950 border-zinc-200",
+    dotClass: "bg-blue-600",
   },
   voting: {
     label: "Voting Open",
-    className: "bg-[#F5F2EB] text-[#161614] border-[#E5E2DC]",
-    dotClass: "bg-[#D94E28]",
+    className: "bg-zinc-100 text-zinc-950 border-zinc-200",
+    dotClass: "bg-blue-600",
   },
   scheduling: {
     label: "Building Schedule",
@@ -704,7 +704,7 @@ export function AttendeeApp({
     [schedule, votedTopicIdSet]
   );
 
-  const accent = event.settings.brandAccentColor || "#D94E28";
+  const accent = event.settings.brandAccentColor || "#2563EB";
   const logoUrl = event.settings.brandLogoUrl;
   const hideBranding = event.settings.hideCampiBranding;
 
@@ -739,9 +739,9 @@ export function AttendeeApp({
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF9F5] text-[#161614]">
+    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-950">
       {/* Sticky Event Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E5E2DC] bg-[#FAF9F5]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-4 pt-3 pb-2.5 sm:px-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
@@ -766,20 +766,20 @@ export function AttendeeApp({
                   {phaseMeta.label}
                 </span>
               </div>
-              <h1 className="truncate text-lg font-extrabold tracking-tight text-[#161614] sm:text-xl">
+              <h1 className="truncate text-lg font-extrabold tracking-tight text-zinc-950 sm:text-xl">
                 {event.title}
               </h1>
               {(formattedDate || event.location) && (
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-stone-500">
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
                   {formattedDate && (
                     <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-stone-400" />
+                      <Calendar className="h-3.5 w-3.5 text-zinc-400" />
                       {formattedDate}
                     </span>
                   )}
                   {event.location && (
                     <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-stone-400" />
+                      <MapPin className="h-3.5 w-3.5 text-zinc-400" />
                       {event.location}
                     </span>
                   )}
@@ -828,7 +828,7 @@ export function AttendeeApp({
                 className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-initial ${
                   activeTab === "schedule"
                     ? "text-white shadow-xs"
-                    : "border border-[#E5E2DC] bg-white text-stone-700 hover:bg-stone-100"
+                    : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
                 }`}
                 style={
                   activeTab === "schedule"
@@ -856,7 +856,7 @@ export function AttendeeApp({
               className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition sm:flex-initial ${
                 activeTab === "topics"
                   ? "text-white shadow-xs"
-                  : "border border-[#E5E2DC] bg-white text-stone-700 hover:bg-stone-100"
+                  : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
               }`}
               style={
                 activeTab === "topics" ? { backgroundColor: accent } : undefined
@@ -868,7 +868,7 @@ export function AttendeeApp({
                 className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                   activeTab === "topics"
                     ? "bg-white/20 text-white"
-                    : "bg-stone-100 text-stone-700"
+                    : "bg-zinc-100 text-zinc-700"
                 }`}
               >
                 {topics.length}
@@ -881,7 +881,7 @@ export function AttendeeApp({
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 pb-16 sm:px-6">
         {/* Event Description (compact) */}
         {event.description && (
-          <p className="mb-4 text-sm leading-relaxed text-stone-600">
+          <p className="mb-4 text-sm leading-relaxed text-zinc-600">
             {event.description}
           </p>
         )}
@@ -891,7 +891,7 @@ export function AttendeeApp({
           <div ref={gateRef} className="mb-5 space-y-3">
             {needsJoinCode && (
               <div
-                className="rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-xs sm:p-5"
+                className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5"
                 style={{ borderLeftWidth: "3px", borderLeftColor: accent }}
               >
                 <div className="flex items-start gap-3">
@@ -902,10 +902,10 @@ export function AttendeeApp({
                     <KeyRound className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-[#161614]">
+                    <h2 className="text-base font-bold text-zinc-950">
                       Enter Room Join PIN
                     </h2>
-                    <p className="mt-0.5 text-sm text-stone-600">
+                    <p className="mt-0.5 text-sm text-zinc-600">
                       This Barcamp requires the room PIN shared on screen to propose
                       topics and vote.
                     </p>
@@ -920,7 +920,7 @@ export function AttendeeApp({
                         placeholder="e.g. CAMP24"
                         autoCapitalize="characters"
                         autoComplete="off"
-                        className="min-h-[44px] flex-1 rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 font-mono text-base font-semibold tracking-wider text-[#161614] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none"
+                        className="min-h-[44px] flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 font-mono text-base font-semibold tracking-wider text-zinc-950 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
                       />
                       <button
                         type="submit"
@@ -946,21 +946,21 @@ export function AttendeeApp({
 
             {needsEmailAuth && (
               <div
-                className="rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-xs sm:p-5"
+                className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5"
                 style={{ borderLeftWidth: "3px", borderLeftColor: accent }}
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-[#FAF9F5]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-zinc-50"
                     style={{ borderColor: accent, color: accent }}
                   >
                     <Mail className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-bold text-[#161614]">
+                    <h2 className="text-base font-bold text-zinc-950">
                       Sign in with a Magic Link
                     </h2>
-                    <p className="mt-0.5 text-sm text-stone-600">
+                    <p className="mt-0.5 text-sm text-zinc-600">
                       Enter your email to verify your attendee pass for proposing
                       sessions and casting votes.
                     </p>
@@ -995,14 +995,14 @@ export function AttendeeApp({
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="you@example.com"
-                          className="min-h-[44px] rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none sm:col-span-5"
+                          className="min-h-[44px] rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:col-span-5"
                         />
                         <input
                           type="text"
                           value={displayNameInput}
                           onChange={(e) => setDisplayNameInput(e.target.value)}
                           placeholder="Your name (optional)"
-                          className="min-h-[44px] rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none sm:col-span-4"
+                          className="min-h-[44px] rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none sm:col-span-4"
                         />
                         <button
                           type="submit"
@@ -1036,20 +1036,20 @@ export function AttendeeApp({
             {/* Top Action Row: Propose + Search */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search topics, speakers, tags..."
-                  className="min-h-[44px] w-full rounded-xl border border-[#E5E2DC] bg-white pr-9 pl-10 text-sm text-[#161614] shadow-xs placeholder:text-stone-400 focus:border-[#161614] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-white pr-9 pl-10 text-sm text-zinc-950 shadow-xs placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                    className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1061,7 +1061,7 @@ export function AttendeeApp({
                   type="button"
                   onClick={openCreateModal}
                   disabled={reachedTopicLimit}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600"
                   style={
                     !reachedTopicLimit ? { backgroundColor: accent } : undefined
                   }
@@ -1082,7 +1082,7 @@ export function AttendeeApp({
                 className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition ${
                   onlyMyVotes
                     ? "text-white shadow-xs"
-                    : "border-[#E5E2DC] bg-white text-stone-700 hover:border-stone-400"
+                    : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
                 }`}
                 style={
                   onlyMyVotes
@@ -1099,15 +1099,15 @@ export function AttendeeApp({
                 </span>
               </button>
 
-              <span className="h-5 w-px shrink-0 bg-[#E5E2DC]" />
+              <span className="h-5 w-px shrink-0 bg-zinc-200" />
 
               <button
                 type="button"
                 onClick={() => setSelectedTag(null)}
                 className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-semibold transition ${
                   selectedTag === null
-                    ? "border-[#161614] bg-[#161614] text-[#FAF9F5]"
-                    : "border-[#E5E2DC] bg-white text-stone-600 hover:border-stone-400"
+                    ? "border-zinc-950 bg-zinc-950 text-white"
+                    : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                 }`}
               >
                 All
@@ -1123,7 +1123,7 @@ export function AttendeeApp({
                   className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-semibold transition ${
                     selectedTag === tag
                       ? "bg-white"
-                      : "border-[#E5E2DC] bg-white text-stone-600 hover:border-stone-400"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                   }`}
                   style={
                     selectedTag === tag
@@ -1138,7 +1138,7 @@ export function AttendeeApp({
 
             {/* Phase Info Banner when voting is not open yet */}
             {!effective.votingOpen && !event.schedulePublished && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E2DC] bg-white px-4 py-3 text-xs text-stone-600">
+              <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-xs text-zinc-600">
                 <Clock className="h-4 w-4 shrink-0" style={{ color: accent }} />
                 {effective.phase === "submissions" ? (
                   <span>
@@ -1161,14 +1161,14 @@ export function AttendeeApp({
 
             {/* Topic Cards List */}
             {filteredTopics.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D6D2C9] bg-white px-6 py-12 text-center">
-                <Lightbulb className="mx-auto h-9 w-9 text-stone-300" />
-                <h3 className="mt-3 text-base font-bold text-[#161614]">
+              <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
+                <Lightbulb className="mx-auto h-9 w-9 text-zinc-300" />
+                <h3 className="mt-3 text-base font-bold text-zinc-950">
                   {topics.length === 0
                     ? "No topics proposed yet"
                     : "No matching topics"}
                 </h3>
-                <p className="mt-1 text-sm text-stone-500">
+                <p className="mt-1 text-sm text-zinc-500">
                   {topics.length === 0
                     ? canPropose
                       ? "Be the first to pitch a talk, workshop, or discussion!"
@@ -1194,7 +1194,7 @@ export function AttendeeApp({
                         setSelectedTag(null);
                         setOnlyMyVotes(false);
                       }}
-                      className="mt-4 inline-flex min-h-[40px] items-center rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-4 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+                      className="mt-4 inline-flex min-h-[40px] items-center rounded-xl border border-zinc-200 bg-zinc-50 px-4 text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
                     >
                       Clear Filters
                     </button>
@@ -1214,7 +1214,7 @@ export function AttendeeApp({
                   return (
                     <article
                       key={topic.id}
-                      className="flex flex-col justify-between rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-xs transition sm:p-5"
+                      className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs transition sm:p-5"
                       style={hasVoted ? { borderColor: accent } : undefined}
                     >
                       <div>
@@ -1233,40 +1233,40 @@ export function AttendeeApp({
                           {topic.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="inline-flex items-center rounded-full bg-[#F2EFE9] px-2.5 py-0.5 text-[11px] font-medium text-stone-700"
+                              className="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700"
                             >
                               {tag}
                             </span>
                           ))}
                         </div>
 
-                        <h3 className="text-base font-bold leading-snug text-[#161614]">
+                        <h3 className="text-base font-bold leading-snug text-zinc-950">
                           {topic.title}
                         </h3>
 
                         {topic.description && (
-                          <p className="mt-1.5 text-sm leading-relaxed text-stone-600">
+                          <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
                             {topic.description}
                           </p>
                         )}
 
                         {topic.speakerName && (
-                          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-stone-500">
-                            <User className="h-3.5 w-3.5 text-stone-400" />
+                          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                            <User className="h-3.5 w-3.5 text-zinc-400" />
                             <span>{topic.speakerName}</span>
                           </div>
                         )}
                       </div>
 
                       {/* Card Footer: Owner actions + Vote button */}
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE6] pt-3">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
                         <div className="flex items-center gap-2">
                           {topic.isMine && effective.submissionsOpen && (
                             <>
                               <button
                                 type="button"
                                 onClick={() => openEditModal(topic)}
-                                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E5E2DC] bg-white px-2.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+                                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                                 Edit
@@ -1284,7 +1284,7 @@ export function AttendeeApp({
                           )}
 
                           {!canVoteOnTopic && topic.voteCount !== null && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EFE9] px-3 py-1 text-xs font-semibold text-stone-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700">
                               <Vote
                                 className="h-3.5 w-3.5"
                                 style={{ color: accent }}
@@ -1306,7 +1306,7 @@ export function AttendeeApp({
                             className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition active:scale-[0.98] sm:flex-initial ${
                               hasVoted
                                 ? "text-white shadow-sm hover:opacity-90"
-                                : "border border-[#E5E2DC] bg-[#FAF9F5] text-[#161614] hover:border-stone-400 hover:bg-stone-100"
+                                : "border border-zinc-200 bg-zinc-50 text-zinc-950 hover:border-zinc-300 hover:bg-zinc-100"
                             }`}
                             style={
                               hasVoted ? { backgroundColor: accent } : undefined
@@ -1328,7 +1328,7 @@ export function AttendeeApp({
                                 className={`ml-0.5 rounded-full px-2 py-0.5 font-mono text-xs font-bold tabular-nums ${
                                   hasVoted
                                     ? "bg-white/20 text-white"
-                                    : "bg-white text-stone-700 ring-1 ring-[#E5E2DC]"
+                                    : "bg-white text-zinc-700 ring-1 ring-zinc-200"
                                 }`}
                               >
                                 {topic.voteCount}
@@ -1349,16 +1349,16 @@ export function AttendeeApp({
         {activeTab === "schedule" && event.schedulePublished && (
           <section aria-label="Event Schedule" className="space-y-4">
             {/* Schedule Controls */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#E5E2DC] bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
               {/* All Sessions vs My Agenda toggle */}
-              <div className="inline-flex rounded-xl bg-[#F2EFE9] p-1">
+              <div className="inline-flex rounded-xl bg-zinc-100 p-1">
                 <button
                   type="button"
                   onClick={() => setScheduleFilter("all")}
                   className={`min-h-[38px] flex-1 rounded-lg px-3.5 text-xs font-bold transition sm:flex-initial ${
                     scheduleFilter === "all"
-                      ? "bg-white text-[#161614] shadow-xs"
-                      : "text-stone-600 hover:text-[#161614]"
+                      ? "bg-white text-zinc-950 shadow-xs"
+                      : "text-zinc-600 hover:text-zinc-950"
                   }`}
                 >
                   All Sessions{" "}
@@ -1372,7 +1372,7 @@ export function AttendeeApp({
                   className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-bold transition sm:flex-initial ${
                     scheduleFilter === "mine"
                       ? "text-white shadow-xs"
-                      : "text-stone-600 hover:text-[#161614]"
+                      : "text-zinc-600 hover:text-zinc-950"
                   }`}
                   style={
                     scheduleFilter === "mine"
@@ -1393,7 +1393,7 @@ export function AttendeeApp({
                 <a
                   href={`/api/public/${encodeURIComponent(slug)}/calendar.ics`}
                   download
-                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 sm:flex-initial"
+                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 sm:flex-initial"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Full .ics
@@ -1411,19 +1411,19 @@ export function AttendeeApp({
             </div>
 
             {scheduleFilter === "mine" && myScheduledCount === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D6D2C9] bg-white px-6 py-12 text-center">
-                <Star className="mx-auto h-9 w-9 text-stone-300" />
-                <h3 className="mt-3 text-base font-bold text-[#161614]">
+              <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
+                <Star className="mx-auto h-9 w-9 text-zinc-300" />
+                <h3 className="mt-3 text-base font-bold text-zinc-950">
                   Your personal agenda is empty
                 </h3>
-                <p className="mt-1 text-sm text-stone-500">
+                <p className="mt-1 text-sm text-zinc-500">
                   Sessions you voted for appear here automatically. Switch to
                   &ldquo;All Sessions&rdquo; to browse the full Barcamp grid.
                 </p>
                 <button
                   type="button"
                   onClick={() => setScheduleFilter("all")}
-                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-[#161614] px-4 text-sm font-semibold text-[#FAF9F5] hover:opacity-90"
+                  className="mt-4 inline-flex min-h-[40px] items-center rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800"
                 >
                   View All Sessions
                 </button>
@@ -1435,29 +1435,29 @@ export function AttendeeApp({
                   {slotsByDay.map((dayGroup) => (
                     <div
                       key={dayGroup.dayNumber}
-                      className="overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-xs"
+                      className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs"
                     >
                       {slotsByDay.length > 1 && (
-                        <div className="border-b border-[#E5E2DC] bg-[#F5F2EB] px-4 py-2.5 text-sm font-bold text-[#161614]">
+                        <div className="border-b border-zinc-200 bg-zinc-100 px-4 py-2.5 text-sm font-bold text-zinc-950">
                           {dayGroup.dayLabel}
                         </div>
                       )}
                       <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-left">
                           <thead>
-                            <tr className="border-b border-[#E5E2DC] bg-[#FAF9F5]">
-                              <th className="w-32 px-4 py-3 text-xs font-bold uppercase tracking-wider text-stone-500">
+                            <tr className="border-b border-zinc-200 bg-zinc-50">
+                              <th className="w-32 px-4 py-3 text-xs font-bold uppercase tracking-wider text-zinc-500">
                                 Time
                               </th>
                               {sortedRooms.map((room) => (
                                 <th
                                   key={room.id}
-                                  className="min-w-[200px] border-l border-[#E5E2DC] px-4 py-3"
+                                  className="min-w-[200px] border-l border-zinc-200 px-4 py-3"
                                 >
-                                  <div className="text-sm font-bold text-[#161614]">
+                                  <div className="text-sm font-bold text-zinc-950">
                                     {room.name}
                                   </div>
-                                  <div className="mt-0.5 flex items-center gap-2 text-xs font-normal text-stone-500">
+                                  <div className="mt-0.5 flex items-center gap-2 text-xs font-normal text-zinc-500">
                                     {room.locationNote && (
                                       <span>{room.locationNote}</span>
                                     )}
@@ -1470,7 +1470,7 @@ export function AttendeeApp({
                               ))}
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#E5E2DC]">
+                          <tbody className="divide-y divide-zinc-200">
                             {dayGroup.slots.map((slot) => {
                               if (slot.isBreak) {
                                 return (
@@ -1493,12 +1493,12 @@ export function AttendeeApp({
 
                               return (
                                 <tr key={slot.id} className="align-top">
-                                  <td className="bg-[#FAF9F5]/70 px-4 py-3.5 whitespace-nowrap text-stone-700">
+                                  <td className="bg-zinc-50/70 px-4 py-3.5 whitespace-nowrap text-zinc-700">
                                     <div className="font-mono text-xs font-bold tabular-nums">
                                       {slot.startTime} – {slot.endTime}
                                     </div>
                                     {slot.label && (
-                                      <div className="mt-0.5 text-xs font-normal text-stone-400">
+                                      <div className="mt-0.5 text-xs font-normal text-zinc-400">
                                         {slot.label}
                                       </div>
                                     )}
@@ -1521,7 +1521,7 @@ export function AttendeeApp({
                                       return (
                                         <td
                                           key={room.id}
-                                          className="border-l border-[#E5E2DC] px-3 py-3.5 text-xs text-stone-300"
+                                          className="border-l border-zinc-200 px-3 py-3.5 text-xs text-zinc-300"
                                         >
                                           —
                                         </td>
@@ -1531,8 +1531,8 @@ export function AttendeeApp({
                                     return (
                                       <td
                                         key={room.id}
-                                        className={`border-l border-[#E5E2DC] p-3 transition ${
-                                          isVoted ? "bg-[#FAF9F5]" : "bg-white"
+                                        className={`border-l border-zinc-200 p-3 transition ${
+                                          isVoted ? "bg-zinc-50" : "bg-white"
                                         }`}
                                         style={
                                           isVoted
@@ -1552,12 +1552,12 @@ export function AttendeeApp({
                                               Voted
                                             </span>
                                           )}
-                                          <div className="text-sm font-bold leading-snug text-[#161614]">
+                                          <div className="text-sm font-bold leading-snug text-zinc-950">
                                             {topic.title}
                                           </div>
                                           {topic.speakerName && (
-                                            <div className="flex items-center gap-1 text-xs text-stone-600">
-                                              <User className="h-3 w-3 text-stone-400" />
+                                            <div className="flex items-center gap-1 text-xs text-zinc-600">
+                                              <User className="h-3 w-3 text-zinc-400" />
                                               {topic.speakerName}
                                             </div>
                                           )}
@@ -1566,7 +1566,7 @@ export function AttendeeApp({
                                               {topic.tags.map((tag) => (
                                                 <span
                                                   key={tag}
-                                                  className="rounded-full bg-[#F2EFE9] px-2 py-0.5 text-[10px] font-medium text-stone-700"
+                                                  className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700"
                                                 >
                                                   {tag}
                                                 </span>
@@ -1592,7 +1592,7 @@ export function AttendeeApp({
                   {slotsByDay.map((dayGroup) => (
                     <div key={dayGroup.dayNumber} className="space-y-4">
                       {slotsByDay.length > 1 && (
-                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-stone-500">
+                        <h2 className="text-sm font-extrabold uppercase tracking-wider text-zinc-500">
                           {dayGroup.dayLabel}
                         </h2>
                       )}
@@ -1643,19 +1643,19 @@ export function AttendeeApp({
                         return (
                           <div key={slot.id} className="space-y-2.5">
                             <div className="flex items-center gap-2">
-                              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#161614] px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-[#FAF9F5]">
+                              <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-white">
                                 <Clock className="h-3.5 w-3.5" />
                                 {slot.startTime} – {slot.endTime}
                               </span>
                               {slot.label && (
-                                <span className="text-xs font-medium text-stone-500">
+                                <span className="text-xs font-medium text-zinc-500">
                                   {slot.label}
                                 </span>
                               )}
                             </div>
 
                             {slotEntries.length === 0 ? (
-                              <div className="rounded-xl border border-dashed border-[#E5E2DC] bg-white px-4 py-3 text-xs text-stone-400">
+                              <div className="rounded-xl border border-dashed border-zinc-200 bg-white px-4 py-3 text-xs text-zinc-400">
                                 No sessions scheduled in this slot.
                               </div>
                             ) : (
@@ -1665,7 +1665,7 @@ export function AttendeeApp({
                                   return (
                                     <div
                                       key={topic.id}
-                                      className="rounded-2xl border border-[#E5E2DC] bg-white p-4 shadow-xs"
+                                      className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs"
                                       style={
                                         isVoted
                                           ? {
@@ -1676,14 +1676,14 @@ export function AttendeeApp({
                                       }
                                     >
                                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2EFE9] px-2.5 py-1 text-xs font-bold text-[#161614]">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-950">
                                           <MapPin
                                             className="h-3 w-3"
                                             style={{ color: accent }}
                                           />
                                           {room.name}
                                           {room.locationNote && (
-                                            <span className="font-normal text-stone-500">
+                                            <span className="font-normal text-zinc-500">
                                               · {room.locationNote}
                                             </span>
                                           )}
@@ -1698,12 +1698,12 @@ export function AttendeeApp({
                                           </span>
                                         )}
                                       </div>
-                                      <h3 className="text-base font-bold leading-snug text-[#161614]">
+                                      <h3 className="text-base font-bold leading-snug text-zinc-950">
                                         {topic.title}
                                       </h3>
                                       {topic.speakerName && (
-                                        <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-stone-600">
-                                          <User className="h-3.5 w-3.5 text-stone-400" />
+                                        <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-zinc-600">
+                                          <User className="h-3.5 w-3.5 text-zinc-400" />
                                           {topic.speakerName}
                                         </div>
                                       )}
@@ -1712,7 +1712,7 @@ export function AttendeeApp({
                                           {topic.tags.map((tag) => (
                                             <span
                                               key={tag}
-                                              className="rounded-full bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-medium text-stone-600 ring-1 ring-[#E5E2DC]"
+                                              className="rounded-full bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 ring-1 ring-zinc-200"
                                             >
                                               {tag}
                                             </span>
@@ -1738,13 +1738,13 @@ export function AttendeeApp({
 
       {/* Quiet Footer (omitted when hideCampiBranding is enabled) */}
       {!hideBranding && (
-        <footer className="border-t border-[#E5E2DC] py-6 text-center text-xs text-stone-500">
+        <footer className="border-t border-zinc-200 py-6 text-center text-xs text-zinc-500">
           Powered by{" "}
           <a
             href="https://www.campi.fyi"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#161614] underline decoration-[#E5E2DC] underline-offset-4 transition hover:decoration-[#161614]"
+            className="font-semibold text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition hover:decoration-zinc-950"
           >
             campi.fyi
           </a>
@@ -1754,7 +1754,7 @@ export function AttendeeApp({
       {/* Topic Submission & Edit Modal / Mobile Bottom Sheet */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#161614]/50 backdrop-blur-xs sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/50 backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="topic-modal-title"
@@ -1762,11 +1762,11 @@ export function AttendeeApp({
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-[#E5E2DC] bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6">
+          <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-zinc-200 bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2
                 id="topic-modal-title"
-                className="text-lg font-extrabold text-[#161614]"
+                className="text-lg font-extrabold text-zinc-950"
               >
                 {editingTopic ? "Edit Your Topic" : "Propose a Topic"}
               </h2>
@@ -1774,7 +1774,7 @@ export function AttendeeApp({
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1784,7 +1784,7 @@ export function AttendeeApp({
               <div>
                 <label
                   htmlFor="topic-title"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
                 >
                   Topic Title <span className="text-rose-500">*</span>
                 </label>
@@ -1796,14 +1796,14 @@ export function AttendeeApp({
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Building Local-First Apps with SQLite"
-                  className="min-h-[44px] w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="topic-description"
-                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600"
+                  className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
                 >
                   Description
                 </label>
@@ -1814,7 +1814,7 @@ export function AttendeeApp({
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="What will attendees learn or discuss? Keep it short and inviting."
-                  className="w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -1822,7 +1822,7 @@ export function AttendeeApp({
                 <div>
                   <label
                     htmlFor="topic-speaker"
-                    className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600"
+                    className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
                   >
                     Speaker / Host Name
                   </label>
@@ -1833,7 +1833,7 @@ export function AttendeeApp({
                     value={formSpeakerName}
                     onChange={(e) => setFormSpeakerName(e.target.value)}
                     placeholder="Your name"
-                    className="min-h-[44px] w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
                   />
                 </div>
 
@@ -1841,7 +1841,7 @@ export function AttendeeApp({
                   <div>
                     <label
                       htmlFor="topic-email"
-                      className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600"
+                      className="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-600"
                     >
                       Email (optional)
                     </label>
@@ -1851,7 +1851,7 @@ export function AttendeeApp({
                       value={formSpeakerEmail}
                       onChange={(e) => setFormSpeakerEmail(e.target.value)}
                       placeholder="Avoids double-booking you"
-                      className="min-h-[44px] w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#161614] focus:bg-white focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none"
                     />
                   </div>
                 )}
@@ -1859,7 +1859,7 @@ export function AttendeeApp({
 
               {event.settings.availableTags.length > 0 && (
                 <div>
-                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-600">
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600">
                     Format / Tags
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1873,7 +1873,7 @@ export function AttendeeApp({
                           className={`min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition ${
                             active
                               ? "text-white"
-                              : "border-[#E5E2DC] bg-white text-stone-700 hover:border-stone-400"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
                           }`}
                           style={
                             active
@@ -1891,7 +1891,7 @@ export function AttendeeApp({
 
               {!editingTopic && (
                 <div>
-                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-600">
+                  <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-600">
                     Room Equipment Needed (optional)
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1904,8 +1904,8 @@ export function AttendeeApp({
                           onClick={() => toggleFormRoomTag(equip)}
                           className={`min-h-[36px] rounded-full border px-3.5 text-xs font-semibold transition ${
                             active
-                              ? "border-[#161614] bg-[#161614] text-[#FAF9F5]"
-                              : "border-[#E5E2DC] bg-white text-stone-700 hover:border-stone-400"
+                              ? "border-zinc-950 bg-zinc-950 text-white"
+                              : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300"
                           }`}
                         >
                           {equip}
@@ -1926,7 +1926,7 @@ export function AttendeeApp({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[44px] rounded-xl border border-[#E5E2DC] px-4 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                  className="min-h-[44px] rounded-xl border border-zinc-200 px-4 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
                 >
                   Cancel
                 </button>
@@ -1960,7 +1960,7 @@ export function AttendeeApp({
                 ? "bg-emerald-700 text-white"
                 : toast.tone === "error"
                   ? "bg-rose-700 text-white"
-                  : "bg-[#161614] text-[#FAF9F5]"
+                  : "bg-zinc-950 text-white"
             }`}
           >
             <span>{toast.message}</span>

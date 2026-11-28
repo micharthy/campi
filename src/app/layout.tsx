@@ -44,7 +44,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen font-sans bg-[#FAF9F5] text-[#161614]"
+        className="min-h-screen font-sans bg-zinc-50 text-zinc-950"
       >
         {children}
       </body>

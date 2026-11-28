@@ -12,10 +12,10 @@ interface SettingsTabProps {
 }
 
 const ACCENT_PRESETS = [
+  { name: "Cobalt", hex: "#2563EB" },
   { name: "Terracotta", hex: "#D94E28" },
   { name: "Forest", hex: "#1E5631" },
-  { name: "Cobalt", hex: "#1D4ED8" },
-  { name: "Ink", hex: "#161614" },
+  { name: "Ink", hex: "#18181B" },
   { name: "Plum", hex: "#9333EA" },
   { name: "Teal", hex: "#0F766E" },
 ] as const;
@@ -66,7 +66,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
 
     const trimmedHex = accentHexInput.trim();
     if (!HEX_COLOR_RE.test(trimmedHex)) {
-      setError("Accent color must be a valid 6-digit hex code (e.g. #D94E28).");
+      setError("Accent color must be a valid 6-digit hex code (e.g. #2563EB).");
       setSaving(false);
       return;
     }
@@ -144,7 +144,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
   }
 
   const inputClassName =
-    "mt-1 w-full rounded-lg border border-[#E5E2DC] bg-white px-3 py-2 text-sm text-[#161614] placeholder:text-stone-400 focus:border-[#D94E28] focus:outline-none focus:ring-2 focus:ring-[#D94E28]/15";
+    "mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15";
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
@@ -155,18 +155,18 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
       )}
 
       {saved && (
-        <div className="flex items-center gap-2 rounded-lg border border-[#D2E0CC] bg-[#F2F6F0] px-4 py-2.5 text-sm font-medium text-[#264E36]">
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800">
           <Check className="h-4 w-4" />
           Event settings saved.
         </div>
       )}
 
       {/* Event Basics */}
-      <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-[#161614]">Event Basics</h2>
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">Event Basics</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Event Title *
             </label>
             <input
@@ -179,22 +179,22 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Public URL Slug
             </label>
-            <div className="mt-1 flex items-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F5] px-3 focus-within:border-[#D94E28] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#D94E28]/15">
-              <span className="font-mono text-xs text-stone-400">/e/</span>
+            <div className="mt-1 flex items-center rounded-lg border border-zinc-200 bg-zinc-50 px-3 focus-within:border-blue-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-600/15">
+              <span className="font-mono text-xs text-zinc-400">/e/</span>
               <input
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
-                className="w-full bg-transparent py-2 pl-1 font-mono text-sm text-[#161614] focus:outline-none"
+                className="w-full bg-transparent py-2 pl-1 font-mono text-sm text-zinc-950 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Event Date
             </label>
             <input
@@ -206,7 +206,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Location / Venue
             </label>
             <input
@@ -219,7 +219,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Description
             </label>
             <textarea
@@ -233,12 +233,12 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
       </section>
 
       {/* Branding & White-Label */}
-      <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 sm:p-6">
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#161614]">
+          <h2 className="text-base font-semibold text-zinc-950">
             Branding &amp; White-Label
           </h2>
-          <span className="font-mono text-[11px] text-stone-500">
+          <span className="font-mono text-[11px] text-zinc-500">
             Applies to public page &amp; projector
           </span>
         </div>
@@ -246,7 +246,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
         <div className="mt-4 space-y-5">
           {/* Accent Color */}
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Accent Color
             </label>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
@@ -262,8 +262,8 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                     title={`${preset.name} (${preset.hex})`}
                     className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                       isSelected
-                        ? "border-[#161614] bg-[#FAF9F5] text-[#161614]"
-                        : "border-[#E5E2DC] bg-white text-stone-600 hover:border-stone-400"
+                        ? "border-zinc-950 bg-zinc-50 text-zinc-950"
+                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                     }`}
                   >
                     <span
@@ -275,14 +275,14 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                 );
               })}
 
-              <div className="flex items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#FAF9F5] px-2 py-1">
+              <div className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1">
                 <input
                   type="color"
                   aria-label="Pick custom accent color"
                   value={
                     HEX_COLOR_RE.test(settings.brandAccentColor)
                       ? settings.brandAccentColor
-                      : "#D94E28"
+                      : "#2563EB"
                   }
                   onChange={(e) => selectAccentColor(e.target.value)}
                   className="h-6 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
@@ -302,8 +302,8 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                       }));
                     }
                   }}
-                  placeholder="#D94E28"
-                  className="w-20 bg-transparent font-mono text-xs uppercase text-[#161614] focus:outline-none"
+                  placeholder="#2563EB"
+                  className="w-20 bg-transparent font-mono text-xs uppercase text-zinc-950 focus:outline-none"
                 />
               </div>
             </div>
@@ -313,10 +313,10 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           <div>
             <label
               htmlFor="brand-logo-url"
-              className="block text-xs font-semibold text-stone-700"
+              className="block text-xs font-semibold text-zinc-700"
             >
               Event Logo URL{" "}
-              <span className="font-normal text-stone-400">(optional)</span>
+              <span className="font-normal text-zinc-400">(optional)</span>
             </label>
             <input
               id="brand-logo-url"
@@ -334,9 +334,9 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
             />
 
             {settings.brandLogoUrl?.trim() && (
-              <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-[#E5E2DC] bg-[#FAF9F5] px-3.5 py-2.5">
+              <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5">
                 {logoPreviewError ? (
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-zinc-500">
                     Could not load image preview from this URL.
                   </p>
                 ) : (
@@ -348,7 +348,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                       onError={() => setLogoPreviewError(true)}
                       className="max-h-9 max-w-[160px] object-contain"
                     />
-                    <span className="font-mono text-[11px] text-stone-500">
+                    <span className="font-mono text-[11px] text-zinc-500">
                       Logo preview
                     </span>
                   </>
@@ -368,13 +368,13 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                   hideCampiBranding: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-stone-300 accent-[#D94E28]"
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
             />
             <span>
-              <span className="block text-sm font-semibold text-[#161614]">
+              <span className="block text-sm font-semibold text-zinc-950">
                 Hide Campi branding
               </span>
-              <span className="block text-xs text-stone-500">
+              <span className="block text-xs text-zinc-500">
                 Hide Campi logo and footer attribution on the public attendee
                 page and projector display.
               </span>
@@ -384,8 +384,8 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
       </section>
 
       {/* Submissions Settings */}
-      <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-[#161614]">
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">
           Topic Submissions &amp; Moderation
         </h2>
         <div className="mt-4 space-y-4">
@@ -399,13 +399,13 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                   allowAttendeeSubmissions: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-stone-300 accent-[#D94E28]"
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
             />
             <span>
-              <span className="block text-sm font-semibold text-[#161614]">
+              <span className="block text-sm font-semibold text-zinc-950">
                 Allow attendee topic submissions
               </span>
-              <span className="block text-xs text-stone-500">
+              <span className="block text-xs text-zinc-500">
                 Disable if you only want host-curated topics on the ballot.
               </span>
             </span>
@@ -421,13 +421,13 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                   requireTopicApproval: e.target.checked,
                 })
               }
-              className="mt-1 h-4 w-4 rounded border-stone-300 accent-[#D94E28]"
+              className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
             />
             <span>
-              <span className="block text-sm font-semibold text-[#161614]">
+              <span className="block text-sm font-semibold text-zinc-950">
                 Require host approval before topics go public
               </span>
-              <span className="block text-xs text-stone-500">
+              <span className="block text-xs text-zinc-500">
                 New proposals land in the Pending Moderation queue until you
                 approve them.
               </span>
@@ -436,9 +436,9 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
 
           <div className="grid gap-4 pt-1 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-stone-700">
+              <label className="block text-xs font-semibold text-zinc-700">
                 Max Topics per Attendee{" "}
-                <span className="font-normal text-stone-400">
+                <span className="font-normal text-zinc-400">
                   (leave blank for unlimited)
                 </span>
               </label>
@@ -462,7 +462,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700">
+              <label className="block text-xs font-semibold text-zinc-700">
                 Available Topic Tags (comma-separated)
               </label>
               <input
@@ -478,11 +478,11 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
       </section>
 
       {/* Voting Settings */}
-      <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-[#161614]">Voting Rules</h2>
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">Voting Rules</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               When is voting available?
             </label>
             <select
@@ -507,7 +507,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Default Voting Timer (minutes)
             </label>
             <input
@@ -529,7 +529,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Vote Limit Mode
             </label>
             <select
@@ -552,7 +552,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
 
           {settings.voteLimitMode === "fixed" && (
             <div>
-              <label className="block text-xs font-semibold text-stone-700">
+              <label className="block text-xs font-semibold text-zinc-700">
                 Max Votes per Attendee
               </label>
               <input
@@ -585,13 +585,13 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
                 showVoteCountsDuringVoting: e.target.checked,
               })
             }
-            className="mt-1 h-4 w-4 rounded border-stone-300 accent-[#D94E28]"
+            className="mt-1 h-4 w-4 rounded border-zinc-300 accent-blue-600"
           />
           <span>
-            <span className="block text-sm font-semibold text-[#161614]">
+            <span className="block text-sm font-semibold text-zinc-950">
               Show live vote counts to attendees during voting
             </span>
-            <span className="block text-xs text-stone-500">
+            <span className="block text-xs text-zinc-500">
               Keep unchecked to prevent bandwagon bias while voting is open.
             </span>
           </span>
@@ -599,13 +599,13 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
       </section>
 
       {/* Attendee Identity & Access */}
-      <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 sm:p-6">
-        <h2 className="text-base font-semibold text-[#161614]">
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">
           Attendee Identity &amp; Access
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Voter Authentication
             </label>
             <select
@@ -629,7 +629,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="block text-xs font-semibold text-zinc-700">
               Optional Venue Join Code
             </label>
             <input
@@ -654,7 +654,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#161614] px-6 py-2.5 text-sm font-medium text-[#FAF9F5] transition hover:bg-stone-800 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -684,7 +684,7 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs font-medium text-stone-700 transition hover:border-stone-400"
+                className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
               >
                 Cancel
               </button>

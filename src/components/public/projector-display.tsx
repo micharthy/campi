@@ -28,8 +28,8 @@ const DARK_PHASE_META: Record<
 > = {
   setup: {
     label: "Starting Soon",
-    className: "border-stone-700 bg-stone-900 text-stone-200",
-    dotClass: "bg-stone-400",
+    className: "border-zinc-700 bg-zinc-900 text-zinc-200",
+    dotClass: "bg-zinc-400",
   },
   submissions: {
     label: "Submissions Open",
@@ -38,13 +38,13 @@ const DARK_PHASE_META: Record<
   },
   submissions_and_voting: {
     label: "Submit & Vote Now",
-    className: "border-stone-700 bg-[#1E1E1B] text-[#FAF9F5]",
-    dotClass: "bg-[#D94E28]",
+    className: "border-zinc-700 bg-zinc-900 text-zinc-50",
+    dotClass: "bg-blue-500",
   },
   voting: {
     label: "Voting Open Now",
-    className: "border-stone-700 bg-[#1E1E1B] text-[#FAF9F5]",
-    dotClass: "bg-[#D94E28]",
+    className: "border-zinc-700 bg-zinc-900 text-zinc-50",
+    dotClass: "bg-blue-500",
   },
   scheduling: {
     label: "Building Schedule",
@@ -119,7 +119,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
 
   const { event, effective, stats, rooms, timeSlots, topics, schedule } = state;
   const slug = event.slug;
-  const accent = event.settings.brandAccentColor || "#D94E28";
+  const accent = event.settings.brandAccentColor || "#2563EB";
   const logoUrl = event.settings.brandLogoUrl;
   const hideBranding = event.settings.hideCampiBranding;
 
@@ -234,13 +234,13 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
   // =========================================================================
   if (event.schedulePublished) {
     return (
-      <div className="min-h-screen bg-[#141413] text-[#FAF9F5]">
+      <div className="min-h-screen bg-zinc-950 text-zinc-50">
         {/* Subtle top brand accent bar */}
         <div className="h-1 w-full" style={{ backgroundColor: accent }} />
 
         <div className="px-6 py-6 lg:px-10 lg:py-8">
           {/* Header with Compact QR in Top-Right */}
-          <header className="mb-6 flex flex-wrap items-center justify-between gap-6 border-b border-stone-800 pb-6">
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-6 border-b border-zinc-800 pb-6">
             <div className="min-w-0 flex-1">
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 {headerBrand}
@@ -253,11 +253,11 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                   {phaseMeta.label}
                 </span>
               </div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#FAF9F5] lg:text-5xl">
+              <h1 className="text-3xl font-extrabold tracking-tight text-zinc-50 lg:text-5xl">
                 {event.title}
               </h1>
               {(formattedDate || event.location) && (
-                <div className="mt-2 flex flex-wrap items-center gap-5 text-base text-stone-400">
+                <div className="mt-2 flex flex-wrap items-center gap-5 text-base text-zinc-400">
                   {formattedDate && (
                     <span className="inline-flex items-center gap-2">
                       <Calendar className="h-4 w-4" style={{ color: accent }} />
@@ -275,7 +275,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
             </div>
 
             {/* Compact QR Card for Latecomers */}
-            <div className="flex items-center gap-4 rounded-2xl border border-stone-800 bg-[#1E1E1B] p-3 pr-5 shadow-xl">
+            <div className="flex items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-3 pr-5 shadow-xl">
               <div className="rounded-xl bg-white p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -291,10 +291,10 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                 >
                   Get it on your phone
                 </div>
-                <div className="mt-1 font-mono text-sm font-bold text-[#FAF9F5] lg:text-base">
+                <div className="mt-1 font-mono text-sm font-bold text-zinc-50 lg:text-base">
                   {displayJoinUrl}
                 </div>
-                <div className="mt-1 text-xs text-stone-400">
+                <div className="mt-1 text-xs text-zinc-400">
                   Scan for My Agenda &amp; .ics export
                 </div>
               </div>
@@ -306,11 +306,11 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
             {slotsByDay.map((dayGroup) => (
               <div
                 key={dayGroup.dayNumber}
-                className="overflow-hidden rounded-3xl border border-stone-800 bg-[#1E1E1B] shadow-2xl"
+                className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-2xl"
               >
                 {slotsByDay.length > 1 && (
                   <div
-                    className="border-b border-stone-800 bg-[#181816] px-6 py-3 text-lg font-extrabold"
+                    className="border-b border-zinc-800 bg-zinc-950/60 px-6 py-3 text-lg font-extrabold"
                     style={{ color: accent }}
                   >
                     {dayGroup.dayLabel}
@@ -319,24 +319,24 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-stone-800 bg-[#181816]">
-                        <th className="w-40 px-5 py-4 text-xs font-bold uppercase tracking-widest text-stone-400">
+                      <tr className="border-b border-zinc-800 bg-zinc-950/60">
+                        <th className="w-40 px-5 py-4 text-xs font-bold uppercase tracking-widest text-zinc-400">
                           Time
                         </th>
                         {sortedRooms.map((room) => (
                           <th
                             key={room.id}
-                            className="min-w-[220px] border-l border-stone-800 px-5 py-4"
+                            className="min-w-[220px] border-l border-zinc-800 px-5 py-4"
                           >
-                            <div className="text-lg font-extrabold text-[#FAF9F5]">
+                            <div className="text-lg font-extrabold text-zinc-50">
                               {room.name}
                             </div>
-                            <div className="mt-0.5 flex items-center gap-3 text-xs font-medium text-stone-400">
+                            <div className="mt-0.5 flex items-center gap-3 text-xs font-medium text-zinc-400">
                               {room.locationNote && (
                                 <span>{room.locationNote}</span>
                               )}
                               <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                <Users className="h-3.5 w-3.5 text-stone-500" />
+                                <Users className="h-3.5 w-3.5 text-zinc-500" />
                                 {room.capacity}
                               </span>
                             </div>
@@ -344,7 +344,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-800">
+                    <tbody className="divide-y divide-zinc-800">
                       {dayGroup.slots.map((slot) => {
                         if (slot.isBreak) {
                           return (
@@ -367,7 +367,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
 
                         return (
                           <tr key={slot.id} className="align-top">
-                            <td className="bg-[#181816]/70 px-5 py-4 whitespace-nowrap">
+                            <td className="bg-zinc-950/40 px-5 py-4 whitespace-nowrap">
                               <div
                                 className="font-mono text-sm font-bold tabular-nums"
                                 style={{ color: accent }}
@@ -375,7 +375,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                                 {slot.startTime} – {slot.endTime}
                               </div>
                               {slot.label && (
-                                <div className="mt-1 font-sans text-xs font-medium text-stone-500">
+                                <div className="mt-1 font-sans text-xs font-medium text-zinc-500">
                                   {slot.label}
                                 </div>
                               )}
@@ -392,7 +392,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                                 return (
                                   <td
                                     key={room.id}
-                                    className="border-l border-stone-800 px-5 py-4 text-sm text-stone-700"
+                                    className="border-l border-zinc-800 px-5 py-4 text-sm text-zinc-700"
                                   >
                                     —
                                   </td>
@@ -402,13 +402,13 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                               return (
                                 <td
                                   key={room.id}
-                                  className="border-l border-stone-800 px-5 py-4"
+                                  className="border-l border-zinc-800 px-5 py-4"
                                 >
-                                  <div className="text-base font-bold leading-snug text-[#FAF9F5] lg:text-lg">
+                                  <div className="text-base font-bold leading-snug text-zinc-50 lg:text-lg">
                                     {topic.title}
                                   </div>
                                   {topic.speakerName && (
-                                    <div className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-stone-300">
+                                    <div className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-zinc-300">
                                       <User
                                         className="h-3.5 w-3.5"
                                         style={{ color: accent }}
@@ -421,7 +421,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                                       {topic.tags.map((tag) => (
                                         <span
                                           key={tag}
-                                          className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-semibold text-stone-300"
+                                          className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-zinc-300"
                                         >
                                           {tag}
                                         </span>
@@ -449,7 +449,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
   // PRE-SCHEDULE MODE (Split 2-Column Opening Remarks / Voting Screen)
   // =========================================================================
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#141413] text-[#FAF9F5]">
+    <div className="flex min-h-screen flex-col justify-between bg-zinc-950 text-zinc-50">
       {/* Subtle top brand accent bar */}
       <div className="h-1 w-full" style={{ backgroundColor: accent }} />
 
@@ -475,7 +475,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
             Scan to propose topics &amp; vote
           </p>
 
-          <div className="mt-3 rounded-2xl border border-stone-800 bg-[#1E1E1B] px-6 py-3 font-mono text-xl font-extrabold tracking-tight text-[#FAF9F5] shadow-inner sm:text-2xl">
+          <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-6 py-3 font-mono text-xl font-extrabold tracking-tight text-zinc-50 shadow-inner sm:text-2xl">
             {displayJoinUrl}
           </div>
 
@@ -504,12 +504,12 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
               </span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-[#FAF9F5] sm:text-5xl xl:text-6xl">
+            <h1 className="text-4xl font-extrabold tracking-tight text-zinc-50 sm:text-5xl xl:text-6xl">
               {event.title}
             </h1>
 
             {(formattedDate || event.location) && (
-              <div className="mt-3 flex flex-wrap items-center gap-5 text-lg text-stone-400">
+              <div className="mt-3 flex flex-wrap items-center gap-5 text-lg text-zinc-400">
                 {formattedDate && (
                   <span className="inline-flex items-center gap-2">
                     <Calendar className="h-5 w-5" style={{ color: accent }} />
@@ -540,39 +540,39 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
 
           {/* Big Live Counters */}
           <div className="grid grid-cols-3 gap-4 pt-2">
-            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
                 <Lightbulb className="h-4 w-4" style={{ color: accent }} />
                 Topics
               </div>
-              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-zinc-50 sm:text-5xl">
                 {stats.approvedTopics}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
                 <Vote className="h-4 w-4" style={{ color: accent }} />
                 Votes Cast
               </div>
-              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-zinc-50 sm:text-5xl">
                 {stats.totalVotes}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-800 bg-[#1E1E1B] p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-400">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
                 <Users className="h-4 w-4 text-emerald-400" />
                 Active Voters
               </div>
-              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-[#FAF9F5] sm:text-5xl">
+              <div className="mt-2 font-mono text-4xl font-extrabold tabular-nums text-zinc-50 sm:text-5xl">
                 {stats.uniqueVoters}
               </div>
             </div>
           </div>
 
           {/* Live Feed of Latest Approved Topics */}
-          <div className="rounded-3xl border border-stone-800 bg-[#1E1E1B] p-5 sm:p-6">
+          <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <h2
                 className="text-sm font-bold uppercase tracking-widest"
@@ -580,32 +580,32 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
               >
                 Latest Session Proposals
               </h2>
-              <span className="font-mono text-xs font-medium text-stone-500">
+              <span className="font-mono text-xs font-medium text-zinc-500">
                 Updates live every 5s
               </span>
             </div>
 
             {latestApprovedTopics.length === 0 ? (
-              <p className="py-6 text-center text-lg text-stone-500">
+              <p className="py-6 text-center text-lg text-zinc-500">
                 Scan the QR code to propose the first session!
               </p>
             ) : (
-              <ul className="divide-y divide-stone-800/90">
+              <ul className="divide-y divide-zinc-800/90">
                 {latestApprovedTopics.map((topic) => (
                   <li
                     key={topic.id}
                     className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-lg font-bold text-[#FAF9F5]">
+                      <div className="truncate text-lg font-bold text-zinc-50">
                         {topic.title}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-stone-400">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
                         {topic.speakerName && <span>{topic.speakerName}</span>}
                         {topic.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-semibold text-stone-300"
+                            className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-zinc-300"
                           >
                             {tag}
                           </span>
@@ -614,7 +614,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
                     </div>
                     {topic.voteCount !== null && (
                       <span
-                        className="shrink-0 rounded-full border px-3.5 py-1 font-mono text-sm font-bold tabular-nums text-[#FAF9F5]"
+                        className="shrink-0 rounded-full border px-3.5 py-1 font-mono text-sm font-bold tabular-nums text-zinc-50"
                         style={{ borderColor: accent }}
                       >
                         {topic.voteCount}

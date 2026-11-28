@@ -16,8 +16,8 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 38,
-          backgroundColor: "#D94E28",
+          borderRadius: 40,
+          backgroundColor: "#2563EB",
         }}
       >
         <svg
@@ -25,7 +25,7 @@ export default function AppleIcon() {
           height="104"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#FAF9F5"
+          stroke="#FFFFFF"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
