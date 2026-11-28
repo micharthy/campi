@@ -336,15 +336,29 @@ export function DashboardClient({ host, initialEvents }: DashboardClientProps) {
           <span className="font-mono text-[11px]">
             campi.fyi · MIT open source
           </span>
-          <a
-            href="https://buymeacoffee.com/micharthy"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 font-medium text-zinc-500 transition hover:text-blue-600"
-          >
-            <Coffee className="h-3.5 w-3.5 text-blue-600" />
-            Buy me a coffee
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/privacy"
+              className="font-medium text-zinc-500 transition hover:text-blue-600"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/imprint"
+              className="font-medium text-zinc-500 transition hover:text-blue-600"
+            >
+              Imprint
+            </Link>
+            <a
+              href="https://buymeacoffee.com/micharthy"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-zinc-500 transition hover:text-blue-600"
+            >
+              <Coffee className="h-3.5 w-3.5 text-blue-600" />
+              Buy me a coffee
+            </a>
+          </div>
         </div>
       </footer>
 

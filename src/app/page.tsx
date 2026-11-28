@@ -406,7 +406,18 @@ export default function HomePage() {
             <span className="font-mono">campi.fyi</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <span>Open-source Barcamp voting &amp; scheduling.</span>
+            <Link
+              href="/privacy"
+              className="font-medium text-zinc-600 transition hover:text-blue-600"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/imprint"
+              className="font-medium text-zinc-600 transition hover:text-blue-600"
+            >
+              Imprint
+            </Link>
             <a
               href="https://github.com/micharthy/campi"
               target="_blank"
