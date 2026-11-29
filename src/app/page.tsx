@@ -13,7 +13,9 @@ import {
   Palette,
   QrCode,
   UserCheck,
+  UserPlus,
   Users,
+  Video,
   Vote,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -436,48 +438,62 @@ export default async function HomePage() {
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
-                icon: CalendarClock,
-                title: "Weeks-ahead or same-day proposals",
+                icon: Video,
+                title: "In-person, virtual, or hybrid",
                 description:
-                  "Share a direct proposal link with a calendar deadline before the event, or keep pitching spontaneous in the room—and choose whether voting opens right away or after submissions close.",
-                badge: null as string | null,
+                  "Switch between physical venues, online meeting rooms (Zoom, Meet, Jitsi, Teams), or hybrid setups—with one-click Join Room buttons and .ics links.",
+                badge: "NEW" as "NEW" | "Pro" | null,
+              },
+              {
+                icon: CalendarClock,
+                title: "Weeks-ahead or live proposals",
+                description:
+                  "Share a direct proposal link with a calendar deadline before the event, or keep pitching spontaneous in the room.",
+                badge: null,
               },
               {
                 icon: Users,
                 title: "Zero-friction mobile voting",
                 description:
-                  "Attendees scan and vote with one tap. Want tighter controls? Switch on email magic-link verification, a fixed vote budget, or a venue join PIN.",
+                  "Attendees scan and vote with one tap. Want tighter controls? Enable email magic-link verification, vote budgets, or a join PIN.",
                 badge: null,
               },
               {
                 icon: Monitor,
                 title: "Big-screen projector mode",
                 description:
-                  "A dedicated high-contrast display view shows your QR code, live countdown, and incoming topics—then automatically switches to the full room-by-time schedule once published.",
+                  "High-contrast display view shows your QR code, live countdown, and topics—then switches to the full room schedule once published.",
                 badge: null,
               },
               {
                 icon: MessageSquareText,
                 title: "Private session feedback",
                 description:
-                  "Once the schedule is live, attendees can rate sessions (1–5 stars) and send short private notes straight to the host dashboard to help improve future events.",
+                  "Once the schedule is live, attendees can rate sessions (1–5 stars) and send short private notes straight to the host dashboard.",
                 badge: null,
               },
               {
                 icon: UserCheck,
                 title: "Speaker links & personal agendas",
                 description:
-                  "Speakers can include a short role tagline and LinkedIn, GitHub, or website link—no accounts required. Attendees can filter to their voted sessions and export to .ics.",
+                  "Speakers can add a short tagline and LinkedIn, GitHub, or site link. Attendees filter to their voted sessions and export to .ics.",
                 badge: null,
               },
               {
                 icon: Palette,
                 title: "Custom branding & white-labeling",
                 description:
-                  "Match your Barcamp with a custom accent color, your own logo, hidden Campi attribution, and custom domain support on request via contact@campi.fyi.",
+                  "Match your Barcamp with a custom accent color, your own logo, hidden Campi attribution, and custom domain support via contact@campi.fyi.",
+                badge: "Pro",
+              },
+              {
+                icon: UserPlus,
+                title: "Co-host collaboration",
+                description:
+                  "Invite co-organizers by email to moderate incoming topics, run voting timers, and tweak the schedule together on event day.",
                 badge: "Pro",
               },
             ].map((feature) => (
@@ -490,7 +506,13 @@ export default async function HomePage() {
                     <feature.icon className="h-5 w-5" />
                   </div>
                   {feature.badge && (
-                    <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${
+                        feature.badge === "NEW"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-blue-200 bg-blue-50 text-blue-700"
+                      }`}
+                    >
                       {feature.badge}
                     </span>
                   )}
