@@ -48,7 +48,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const list = await loadHostEventSummaries(host.id);
+  const list = await loadHostEventSummaries(host.id, host.email);
   return NextResponse.json({ events: list });
 }
 
@@ -134,6 +134,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const detail = await loadHostEventDetail(created.id, host.id);
+  const detail = await loadHostEventDetail(created.id, host.id, host.email);
   return NextResponse.json({ event: detail }, { status: 201 });
 }

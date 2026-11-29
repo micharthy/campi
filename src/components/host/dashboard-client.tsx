@@ -126,6 +126,7 @@ export function DashboardClient({ host, initialEvents }: DashboardClientProps) {
         location: created.location,
         eventDate: created.eventDate,
         phase: created.effective.phase,
+        role: created.role,
         schedulePublished: created.schedulePublished,
         topicCount: created.stats.totalTopics,
         pendingCount: created.stats.pendingTopics,
@@ -239,11 +240,18 @@ export function DashboardClient({ host, initialEvents }: DashboardClientProps) {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${phaseCfg.className}`}
-                      >
-                        {phaseCfg.label}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${phaseCfg.className}`}
+                        >
+                          {phaseCfg.label}
+                        </span>
+                        {ev.role === "cohost" && (
+                          <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700 ring-1 ring-inset ring-zinc-200">
+                            Co-host
+                          </span>
+                        )}
+                      </div>
                       {ev.pendingCount > 0 && (
                         <span className="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-blue-700 ring-1 ring-inset ring-blue-200">
                           {ev.pendingCount} pending

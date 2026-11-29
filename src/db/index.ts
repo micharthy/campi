@@ -154,6 +154,22 @@ CREATE TABLE IF NOT EXISTS session_feedback (
   CONSTRAINT session_feedback_topic_voter_unique_idx UNIQUE (topic_id, voter_id)
 );
 CREATE INDEX IF NOT EXISTS session_feedback_event_id_idx ON session_feedback (event_id);
+
+CREATE TABLE IF NOT EXISTS event_cohosts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  invited_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT event_cohosts_event_email_unique_idx UNIQUE (event_id, email)
+);
+CREATE INDEX IF NOT EXISTS event_cohosts_email_idx ON event_cohosts (email);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 1,
+  reset_at TIMESTAMPTZ NOT NULL
+);
 `;
 
 interface GlobalDbState {

@@ -10,6 +10,7 @@ import {
   voterCookieName,
 } from "@/lib/auth";
 import { sendMagicLinkEmail } from "@/lib/email";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { parseEventSettings } from "@/lib/settings";
 
 const JoinBodySchema = z.object({
@@ -22,6 +23,22 @@ export async function POST(
   req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const ipLimit = await checkRateLimit({
+    bucket: "join_ip",
+    identifier: getClientIp(req),
+    limit: 60,
+    windowSeconds: 600,
+  });
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many join requests. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      }
+    );
+  }
+
   const { slug } = await context.params;
   const db = await getDb();
 
@@ -90,6 +107,22 @@ export async function POST(
       return NextResponse.json(
         { error: "Email verification is not required for this event." },
         { status: 400 }
+      );
+    }
+
+    const emailLimit = await checkRateLimit({
+      bucket: "join_email",
+      identifier: email.toLowerCase(),
+      limit: 4,
+      windowSeconds: 600,
+    });
+    if (!emailLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many verification emails sent to this address. Please wait a moment." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(emailLimit.retryAfterSeconds) },
+        }
       );
     }
 

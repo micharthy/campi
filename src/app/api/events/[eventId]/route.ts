@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { events } from "@/db/schema";
+import { events, users } from "@/db/schema";
 import { getCurrentHost } from "@/lib/auth";
+import { getEventAccess } from "@/lib/event-access";
 import { loadHostEventDetail } from "@/lib/event-queries";
 import { isProHostEmail } from "@/lib/pro";
 import { EventSettingsSchema, parseEventSettings } from "@/lib/settings";
@@ -54,7 +55,7 @@ export async function GET(
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
 
-  const detail = await loadHostEventDetail(eventId, host.id);
+  const detail = await loadHostEventDetail(eventId, host.id, host.email);
   if (!detail) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
@@ -76,16 +77,12 @@ export async function PATCH(
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
 
-  const db = await getDb();
-  const [existing] = await db
-    .select()
-    .from(events)
-    .where(and(eq(events.id, eventId), eq(events.hostId, host.id)))
-    .limit(1);
-
-  if (!existing) {
+  const access = await getEventAccess(eventId, host);
+  if (!access) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
+  const existing = access.event;
+  const db = await getDb();
 
   const body = await req.json().catch(() => null);
   const parsed = PatchEventSchema.safeParse(body);
@@ -112,7 +109,16 @@ export async function PATCH(
       );
     }
     nextSettings = merged.data;
-    if (!isProHostEmail(host.email)) {
+    let ownerEmail: string | null = host.email;
+    if (access.role !== "owner") {
+      const [ownerRow] = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, existing.hostId))
+        .limit(1);
+      ownerEmail = ownerRow?.email ?? null;
+    }
+    if (!isProHostEmail(ownerEmail)) {
       nextSettings = {
         ...nextSettings,
         brandAccentColor: "#2563EB",
@@ -189,9 +195,9 @@ export async function PATCH(
       version: sql`${events.version} + 1`,
       updatedAt: new Date(),
     })
-    .where(and(eq(events.id, eventId), eq(events.hostId, host.id)));
+    .where(eq(events.id, eventId));
 
-  const detail = await loadHostEventDetail(eventId, host.id);
+  const detail = await loadHostEventDetail(eventId, host.id, host.email);
   return NextResponse.json({ event: detail });
 }
 

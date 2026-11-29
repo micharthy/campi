@@ -11,7 +11,7 @@ export default async function DashboardPage() {
     redirect("/auth/signin?redirectTo=/dashboard");
   }
 
-  const initialEvents = await loadHostEventSummaries(host.id);
+  const initialEvents = await loadHostEventSummaries(host.id, host.email);
 
   return (
     <DashboardClient

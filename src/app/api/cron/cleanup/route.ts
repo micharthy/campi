@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { inArray } from "drizzle-orm";
+import { inArray, lt } from "drizzle-orm";
 import { getDb } from "@/db";
-import { events } from "@/db/schema";
+import { events, rateLimits } from "@/db/schema";
 import { isEventExpired } from "@/lib/retention";
 
 export async function GET(req: Request) {
@@ -32,6 +32,8 @@ export async function GET(req: Request) {
         )
       );
   }
+
+  await db.delete(rateLimits).where(lt(rateLimits.resetAt, new Date()));
 
   return NextResponse.json({
     ok: true,

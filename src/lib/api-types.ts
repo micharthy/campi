@@ -69,6 +69,12 @@ export interface ScheduleDiagnosticsDTO {
   slotConflicts: Record<string, number>;
 }
 
+export interface EventCohostDTO {
+  id: string;
+  email: string;
+  createdAt: string;
+}
+
 export interface HostEventSummaryDTO {
   id: string;
   slug: string;
@@ -76,6 +82,7 @@ export interface HostEventSummaryDTO {
   location: string;
   eventDate: string;
   phase: EventPhase;
+  role: "owner" | "cohost";
   schedulePublished: boolean;
   topicCount: number;
   pendingCount: number;
@@ -111,7 +118,9 @@ export interface HostEventDetailDTO {
   location: string;
   eventDate: string;
   timezone: string;
+  role: "owner" | "cohost";
   hostIsPro: boolean;
+  cohosts: EventCohostDTO[];
   settings: EventSettings;
   submissionsOpen: boolean;
   submissionsCloseAt: string | null;

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
-  events,
   rooms,
   scheduleEntries,
   timeSlots,
@@ -10,6 +9,7 @@ import {
   votes,
 } from "@/db/schema";
 import { getCurrentHost } from "@/lib/auth";
+import { getEventAccess } from "@/lib/event-access";
 import { bumpEventVersion } from "@/lib/event-queries";
 import { generateSchedule, type SchedulerInput } from "@/lib/scheduler/algorithm";
 
@@ -29,16 +29,12 @@ export async function POST(
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
 
-  const db = await getDb();
-  const [event] = await db
-    .select({ id: events.id })
-    .from(events)
-    .where(and(eq(events.id, eventId), eq(events.hostId, host.id)))
-    .limit(1);
-
-  if (!event) {
+  const access = await getEventAccess(eventId, host);
+  if (!access) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
+
+  const db = await getDb();
 
   const [roomRows, slotRows, topicRows, voteRows, existingEntries] =
     await Promise.all([

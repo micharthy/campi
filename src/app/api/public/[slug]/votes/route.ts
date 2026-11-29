@@ -6,6 +6,7 @@ import { events, topics, votes } from "@/db/schema";
 import { ensureVoterForEvent, getVoterForEvent, voterCookieName } from "@/lib/auth";
 import { bumpEventVersion } from "@/lib/event-queries";
 import { computeEventEffectiveState } from "@/lib/event-state";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { parseEventSettings } from "@/lib/settings";
 
 const VoteBodySchema = z.object({
@@ -16,6 +17,22 @@ export async function POST(
   req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  const ipLimit = await checkRateLimit({
+    bucket: "vote_ip",
+    identifier: getClientIp(req),
+    limit: 600,
+    windowSeconds: 60,
+  });
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many voting requests right now. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      }
+    );
+  }
+
   const { slug } = await context.params;
   const db = await getDb();
 
@@ -53,6 +70,23 @@ export async function POST(
   }
 
   const existingVoter = await getVoterForEvent(event.id);
+  if (existingVoter) {
+    const voterLimit = await checkRateLimit({
+      bucket: "vote_voter",
+      identifier: existingVoter.id,
+      limit: 40,
+      windowSeconds: 60,
+    });
+    if (!voterLimit.allowed) {
+      return NextResponse.json(
+        { error: "You are voting too quickly. Please wait a few seconds." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(voterLimit.retryAfterSeconds) },
+        }
+      );
+    }
+  }
   if (settings.joinCode && !existingVoter?.joinCodeVerified) {
     return NextResponse.json(
       { error: "Please enter the event join code first.", code: "JOIN_CODE_REQUIRED" },

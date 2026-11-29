@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { events, topics } from "@/db/schema";
+import { topics } from "@/db/schema";
 import { getCurrentHost, normalizeSpeakerKey } from "@/lib/auth";
+import { getEventAccess } from "@/lib/event-access";
 import { bumpEventVersion } from "@/lib/event-queries";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -82,16 +82,12 @@ export async function POST(
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
 
-  const db = await getDb();
-  const [event] = await db
-    .select({ id: events.id })
-    .from(events)
-    .where(and(eq(events.id, eventId), eq(events.hostId, host.id)))
-    .limit(1);
-
-  if (!event) {
+  const access = await getEventAccess(eventId, host);
+  if (!access) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });
   }
+
+  const db = await getDb();
 
   const body = await req.json().catch(() => null);
   const parsed = CreateTopicSchema.safeParse(body);

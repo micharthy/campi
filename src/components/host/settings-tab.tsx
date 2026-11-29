@@ -9,11 +9,14 @@ import {
   Globe,
   Loader2,
   Lock,
+  Mail,
   Save,
   Sparkles,
   Trash2,
+  UserPlus,
+  Users,
 } from "lucide-react";
-import type { HostEventDetailDTO } from "@/lib/api-types";
+import type { EventCohostDTO, HostEventDetailDTO } from "@/lib/api-types";
 import type { EventSettings } from "@/lib/settings";
 
 interface SettingsTabProps {
@@ -57,9 +60,86 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Co-hosts
+  const [cohostEmail, setCohostEmail] = useState("");
+  const [invitingCohost, setInvitingCohost] = useState(false);
+  const [removingCohostId, setRemovingCohostId] = useState<string | null>(null);
+  const [cohostError, setCohostError] = useState<string | null>(null);
+  const [cohostSuccess, setCohostSuccess] = useState<string | null>(null);
+  const [cohostDevPreviewUrl, setCohostDevPreviewUrl] = useState<string | null>(
+    null
+  );
+
   // Danger zone
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  async function handleInviteCohost() {
+    const trimmed = cohostEmail.trim();
+    if (!trimmed) return;
+    setInvitingCohost(true);
+    setCohostError(null);
+    setCohostSuccess(null);
+    setCohostDevPreviewUrl(null);
+
+    try {
+      const res = await fetch(`/api/events/${event.id}/cohosts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      const data = (await res.json()) as {
+        cohosts?: EventCohostDTO[];
+        devPreviewUrl?: string;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setCohostError(data.error || "Could not send co-host invite.");
+        return;
+      }
+      if (data.cohosts) {
+        onEventChange({ ...event, cohosts: data.cohosts });
+      }
+      setCohostEmail("");
+      setCohostSuccess(data.message || `Invite sent to ${trimmed}.`);
+      setCohostDevPreviewUrl(data.devPreviewUrl ?? null);
+    } catch {
+      setCohostError("Network error while inviting co-host.");
+    } finally {
+      setInvitingCohost(false);
+    }
+  }
+
+  async function handleRemoveCohost(cohostId: string) {
+    setRemovingCohostId(cohostId);
+    setCohostError(null);
+    setCohostSuccess(null);
+    setCohostDevPreviewUrl(null);
+
+    try {
+      const res = await fetch(`/api/events/${event.id}/cohosts`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: cohostId }),
+      });
+      const data = (await res.json()) as {
+        cohosts?: EventCohostDTO[];
+        error?: string;
+      };
+      if (!res.ok) {
+        setCohostError(data.error || "Could not remove co-host.");
+        return;
+      }
+      if (data.cohosts) {
+        onEventChange({ ...event, cohosts: data.cohosts });
+      }
+    } catch {
+      setCohostError("Network error while removing co-host.");
+    } finally {
+      setRemovingCohostId(null);
+    }
+  }
 
   function selectAccentColor(hex: string) {
     if (!isPro) return;
@@ -538,6 +618,208 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
         </div>
       </section>
 
+      {/* Co-Hosts */}
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-semibold text-zinc-950">Co-Hosts</h2>
+            {isPro ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <Check className="h-3 w-3" />
+                Pro active
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-inset ring-blue-200">
+                <Sparkles className="h-3 w-3" />
+                PRO
+              </span>
+            )}
+          </div>
+          <span className="font-mono text-[11px] text-zinc-500">
+            {event.cohosts.length}{" "}
+            {event.cohosts.length === 1 ? "co-host" : "co-hosts"}
+          </span>
+        </div>
+
+        {event.role === "cohost" ? (
+          <div className="mt-4 space-y-4">
+            <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-600">
+              You are a co-host on this event. Only the event owner can
+              invite/remove co-hosts or delete the event.
+            </p>
+            {event.cohosts.length > 0 ? (
+              <ul className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+                {event.cohosts.map((cohost) => (
+                  <li
+                    key={cohost.id}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                  >
+                    <span className="flex items-center gap-2 font-mono text-xs text-zinc-800">
+                      <Users className="h-3.5 w-3.5 text-zinc-400" />
+                      {cohost.email}
+                    </span>
+                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200">
+                      Co-host
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-500">No co-hosts listed.</p>
+            )}
+          </div>
+        ) : !isPro ? (
+          <>
+            <div className="mt-4 flex flex-col gap-3 rounded-lg border border-blue-200 bg-blue-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                <p className="text-xs leading-relaxed text-zinc-700">
+                  Invite co-organizers to moderate topics, run voting timers,
+                  and edit the schedule with you on Campi Pro.
+                </p>
+              </div>
+              <a
+                href="mailto:contact@campi.fyi?subject=Campi%20Pro%20Inquiry"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-700"
+              >
+                Request Pro access &rarr;
+              </a>
+            </div>
+
+            <div className="mt-4 opacity-60">
+              <label
+                htmlFor="cohost-email-disabled"
+                className="block text-xs font-semibold text-zinc-700"
+              >
+                Invite Co-Host by Email
+              </label>
+              <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="cohost-email-disabled"
+                  type="email"
+                  disabled
+                  value=""
+                  placeholder="cohost@organization.org"
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500 placeholder:text-zinc-400 disabled:cursor-not-allowed"
+                />
+                <button
+                  type="button"
+                  disabled
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white disabled:cursor-not-allowed"
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Send Invite
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="mt-4 space-y-4">
+            <div>
+              <label
+                htmlFor="cohost-email"
+                className="block text-xs font-semibold text-zinc-700"
+              >
+                Invite Co-Host by Email
+              </label>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                Co-hosts can moderate topics, manage voting timers, edit the
+                schedule, and update event settings.
+              </p>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="cohost-email"
+                  type="email"
+                  value={cohostEmail}
+                  onChange={(e) => setCohostEmail(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void handleInviteCohost();
+                    }
+                  }}
+                  placeholder="cohost@organization.org"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+                />
+                <button
+                  type="button"
+                  disabled={invitingCohost || !cohostEmail.trim()}
+                  onClick={() => void handleInviteCohost()}
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {invitingCohost ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-3.5 w-3.5" />
+                  )}
+                  Send Invite
+                </button>
+              </div>
+            </div>
+
+            {cohostError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                {cohostError}
+              </div>
+            )}
+
+            {cohostSuccess && (
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                <div className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0" />
+                  <span>{cohostSuccess}</span>
+                </div>
+                {cohostDevPreviewUrl && (
+                  <p className="mt-1.5 break-all font-mono text-[11px] text-emerald-900">
+                    Dev invite link:{" "}
+                    <a
+                      href={cohostDevPreviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-blue-700"
+                    >
+                      {cohostDevPreviewUrl}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {event.cohosts.length > 0 ? (
+              <ul className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+                {event.cohosts.map((cohost) => (
+                  <li
+                    key={cohost.id}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                  >
+                    <span className="flex items-center gap-2 font-mono text-xs text-zinc-800">
+                      <Mail className="h-3.5 w-3.5 text-zinc-400" />
+                      {cohost.email}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={removingCohostId === cohost.id}
+                      onClick={() => void handleRemoveCohost(cohost.id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
+                    >
+                      {removingCohostId === cohost.id && (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      )}
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-500">
+                No co-hosts added yet. Enter an email above to invite a
+                co-organizer.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
       {/* Submissions Settings */}
       <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <h2 className="text-base font-semibold text-zinc-950">
@@ -854,8 +1136,9 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
               Danger Zone
             </h3>
             <p className="mt-1 text-xs text-rose-700/80">
-              Permanently delete this Barcamp, including all topics, votes,
-              rooms, and schedule entries.
+              {event.role === "owner"
+                ? "Permanently delete this Barcamp, including all topics, votes, rooms, and schedule entries."
+                : "Only the event owner can delete this Barcamp."}
             </p>
             <p className="mt-2 text-xs text-zinc-500">
               Past events are automatically deleted 90 days after the event date
@@ -863,39 +1146,40 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
             </p>
           </div>
 
-          {confirmDelete ? (
-            <div className="flex items-center gap-2">
+          {event.role === "owner" &&
+            (confirmDelete ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleDelete}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-800 disabled:opacity-60"
+                >
+                  {deleting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
+                  Yes, Delete Barcamp
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50"
+                onClick={() => setConfirmDelete(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
               >
-                Cancel
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete Barcamp
               </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleDelete}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-rose-800 disabled:opacity-60"
-              >
-                {deleting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Trash2 className="h-3.5 w-3.5" />
-                )}
-                Yes, Delete Barcamp
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Delete Barcamp
-            </button>
-          )}
+            ))}
         </div>
       </section>
     </form>

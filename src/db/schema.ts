@@ -241,3 +241,28 @@ export const sessionFeedback = pgTable(
     index("session_feedback_event_id_idx").on(t.eventId),
   ]
 );
+
+export const eventCohosts = pgTable(
+  "event_cohosts",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    invitedByUserId: uuid("invited_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("event_cohosts_event_email_unique_idx").on(t.eventId, t.email),
+    index("event_cohosts_email_idx").on(t.email),
+  ]
+);
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(1),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+});

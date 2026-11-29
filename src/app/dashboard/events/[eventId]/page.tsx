@@ -20,7 +20,7 @@ export default async function EventConsolePage({
     );
   }
 
-  const event = await loadHostEventDetail(eventId, host.id);
+  const event = await loadHostEventDetail(eventId, host.id, host.email);
   if (!event) {
     notFound();
   }

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  eventCohosts,
   events,
   rooms,
   scheduleEntries,
@@ -12,6 +13,7 @@ import {
   votes,
 } from "@/db/schema";
 import type {
+  EventCohostDTO,
   EventFeedbackSummaryDTO,
   HostEventDetailDTO,
   HostEventSummaryDTO,
@@ -43,14 +45,40 @@ export async function bumpEventVersion(eventId: string): Promise<void> {
 }
 
 export async function loadHostEventSummaries(
-  hostId: string
+  hostId: string,
+  hostEmail?: string
 ): Promise<HostEventSummaryDTO[]> {
   const db = await getDb();
-  const eventRows = await db
-    .select()
-    .from(events)
-    .where(eq(events.hostId, hostId))
-    .orderBy(desc(events.updatedAt));
+  const normalizedEmail = hostEmail?.trim().toLowerCase() || null;
+
+  const [ownedRows, cohostJoinRows] = await Promise.all([
+    db
+      .select()
+      .from(events)
+      .where(eq(events.hostId, hostId))
+      .orderBy(desc(events.updatedAt)),
+    normalizedEmail
+      ? db
+          .select({ event: events })
+          .from(eventCohosts)
+          .innerJoin(events, eq(eventCohosts.eventId, events.id))
+          .where(eq(eventCohosts.email, normalizedEmail))
+      : Promise.resolve([]),
+  ]);
+
+  const byId = new Map<string, typeof events.$inferSelect>();
+  for (const ev of ownedRows) {
+    byId.set(ev.id, ev);
+  }
+  for (const row of cohostJoinRows) {
+    if (!byId.has(row.event.id)) {
+      byId.set(row.event.id, row.event);
+    }
+  }
+
+  const eventRows = Array.from(byId.values()).sort(
+    (a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()
+  );
 
   if (eventRows.length === 0) {
     return [];
@@ -105,6 +133,7 @@ export async function loadHostEventSummaries(
       location: ev.location,
       eventDate: ev.eventDate,
       phase: effective.phase,
+      role: ev.hostId === hostId ? ("owner" as const) : ("cohost" as const),
       schedulePublished: ev.schedulePublished,
       topicCount: tStats.total,
       pendingCount: tStats.pending,
@@ -116,62 +145,101 @@ export async function loadHostEventSummaries(
 
 export async function loadHostEventDetail(
   eventId: string,
-  hostId: string
+  hostId: string,
+  hostEmail?: string
 ): Promise<HostEventDetailDTO | null> {
   const db = await getDb();
   const [event] = await db
     .select()
     .from(events)
-    .where(and(eq(events.id, eventId), eq(events.hostId, hostId)))
+    .where(eq(events.id, eventId))
     .limit(1);
 
   if (!event) {
     return null;
   }
 
-  const [hostRow, roomRows, slotRows, topicRows, voteRows, scheduleRows, feedbackRows] =
-    await Promise.all([
-      db
-        .select({ email: users.email })
-        .from(users)
-        .where(eq(users.id, hostId))
-        .limit(1)
-        .then((rows) => rows[0] ?? null),
-      db
-        .select()
-        .from(rooms)
-        .where(eq(rooms.eventId, eventId))
-        .orderBy(asc(rooms.sortOrder), asc(rooms.name)),
-      db
-        .select()
-        .from(timeSlots)
-        .where(eq(timeSlots.eventId, eventId))
-        .orderBy(
-          asc(timeSlots.dayNumber),
-          asc(timeSlots.sortOrder),
-          asc(timeSlots.startTime)
-        ),
-      db
-        .select()
-        .from(topics)
-        .where(eq(topics.eventId, eventId))
-        .orderBy(desc(topics.createdAt)),
-      db
-        .select({ topicId: votes.topicId, voterId: votes.voterId })
-        .from(votes)
-        .where(eq(votes.eventId, eventId)),
-      db
-        .select()
-        .from(scheduleEntries)
-        .where(eq(scheduleEntries.eventId, eventId)),
-      db
-        .select()
-        .from(sessionFeedback)
-        .where(eq(sessionFeedback.eventId, eventId))
-        .orderBy(desc(sessionFeedback.createdAt)),
-    ]);
+  let role: "owner" | "cohost";
+  if (event.hostId === hostId) {
+    role = "owner";
+  } else if (hostEmail?.trim()) {
+    const normalizedEmail = hostEmail.trim().toLowerCase();
+    const [cohostMatch] = await db
+      .select({ id: eventCohosts.id })
+      .from(eventCohosts)
+      .where(
+        and(eq(eventCohosts.eventId, eventId), eq(eventCohosts.email, normalizedEmail))
+      )
+      .limit(1);
+    if (!cohostMatch) {
+      return null;
+    }
+    role = "cohost";
+  } else {
+    return null;
+  }
 
-  const hostIsPro = isProHostEmail(hostRow?.email);
+  const [
+    ownerRow,
+    cohostRows,
+    roomRows,
+    slotRows,
+    topicRows,
+    voteRows,
+    scheduleRows,
+    feedbackRows,
+  ] = await Promise.all([
+    db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, event.hostId))
+      .limit(1)
+      .then((rows) => rows[0] ?? null),
+    db
+      .select()
+      .from(eventCohosts)
+      .where(eq(eventCohosts.eventId, eventId))
+      .orderBy(asc(eventCohosts.createdAt)),
+    db
+      .select()
+      .from(rooms)
+      .where(eq(rooms.eventId, eventId))
+      .orderBy(asc(rooms.sortOrder), asc(rooms.name)),
+    db
+      .select()
+      .from(timeSlots)
+      .where(eq(timeSlots.eventId, eventId))
+      .orderBy(
+        asc(timeSlots.dayNumber),
+        asc(timeSlots.sortOrder),
+        asc(timeSlots.startTime)
+      ),
+    db
+      .select()
+      .from(topics)
+      .where(eq(topics.eventId, eventId))
+      .orderBy(desc(topics.createdAt)),
+    db
+      .select({ topicId: votes.topicId, voterId: votes.voterId })
+      .from(votes)
+      .where(eq(votes.eventId, eventId)),
+    db
+      .select()
+      .from(scheduleEntries)
+      .where(eq(scheduleEntries.eventId, eventId)),
+    db
+      .select()
+      .from(sessionFeedback)
+      .where(eq(sessionFeedback.eventId, eventId))
+      .orderBy(desc(sessionFeedback.createdAt)),
+  ]);
+
+  const hostIsPro = isProHostEmail(ownerRow?.email);
+  const cohostDtos: EventCohostDTO[] = cohostRows.map((c) => ({
+    id: c.id,
+    email: c.email,
+    createdAt: c.createdAt.toISOString(),
+  }));
 
   const votersByTopic = new Map<string, string[]>();
   const uniqueVoters = new Set<string>();
@@ -341,7 +409,9 @@ export async function loadHostEventDetail(
     location: event.location,
     eventDate: event.eventDate,
     timezone: event.timezone,
+    role,
     hostIsPro,
+    cohosts: cohostDtos,
     settings,
     submissionsOpen: event.submissionsOpen,
     submissionsCloseAt: event.submissionsCloseAt
