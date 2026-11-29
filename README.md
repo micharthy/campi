@@ -1,6 +1,6 @@
 # Campi
 
-Open-source Barcamp topic voting and scheduling tool — live at **[campi.fyi](https://campi.fyi)**.
+Open-source Barcamp topic voting and scheduling tool — live at **[campi.fyi](https://www.campi.fyi)** ([try the interactive demo](https://www.campi.fyi/demo)).
 
 ## Features
 

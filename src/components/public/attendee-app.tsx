@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Calendar,
   CalendarDays,
@@ -99,11 +100,13 @@ function formatEventDate(dateStr: string): string {
 interface AttendeeAppProps {
   initialState: PublicEventStateDTO;
   initialOpenPropose?: boolean;
+  demoMode?: boolean;
 }
 
 export function AttendeeApp({
   initialState,
   initialOpenPropose = false,
+  demoMode = false,
 }: AttendeeAppProps) {
   const [state, setState] = useState<PublicEventStateDTO>(initialState);
   const versionRef = useRef<number>(initialState.version);
@@ -111,7 +114,11 @@ export function AttendeeApp({
   const gateRef = useRef<HTMLDivElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<"topics" | "schedule">(
-    initialState.event.schedulePublished ? "schedule" : "topics"
+    demoMode
+      ? "topics"
+      : initialState.event.schedulePublished
+      ? "schedule"
+      : "topics"
   );
   const [scheduleFilter, setScheduleFilter] = useState<"all" | "mine">("all");
 
@@ -239,6 +246,7 @@ export function AttendeeApp({
 
   // Force refresh full state (used after mutations)
   const refreshState = useCallback(async () => {
+    if (demoMode) return;
     try {
       const res = await fetch(`/api/public/${encodeURIComponent(slug)}/state`, {
         cache: "no-store",
@@ -252,10 +260,11 @@ export function AttendeeApp({
     } catch {
       // ignore transient network errors
     }
-  }, [slug]);
+  }, [slug, demoMode]);
 
   // Gentle live polling every 6 seconds while tab is visible
   useEffect(() => {
+    if (demoMode) return;
     let active = true;
 
     const poll = async () => {
@@ -439,6 +448,26 @@ export function AttendeeApp({
     const trimmedComment = feedbackComment.trim();
     const targetTopicId = feedbackTopic.id;
 
+    if (demoMode) {
+      setState((prev) => ({
+        ...prev,
+        voter: {
+          ...prev.voter,
+          feedbackByTopicId: {
+            ...(prev.voter.feedbackByTopicId ?? {}),
+            [targetTopicId]: {
+              rating: feedbackRating,
+              comment: trimmedComment,
+            },
+          },
+        },
+      }));
+      setFeedbackTopic(null);
+      setFeedbackSubmitting(false);
+      showToast("Demo mode — feedback saved locally!", "success");
+      return;
+    }
+
     try {
       const res = await fetch(
         `/api/public/${encodeURIComponent(slug)}/feedback`,
@@ -502,6 +531,59 @@ export function AttendeeApp({
     }
     setFormSubmitting(true);
     setFormError(null);
+
+    if (demoMode) {
+      if (editingTopic) {
+        setState((prev) => ({
+          ...prev,
+          topics: prev.topics.map((t) =>
+            t.id === editingTopic.id
+              ? {
+                  ...t,
+                  title,
+                  description: formDescription.trim(),
+                  speakerName: formSpeakerName.trim() || "Demo Speaker",
+                  speakerTagline: formSpeakerTagline.trim(),
+                  speakerUrl: formSpeakerUrl.trim(),
+                  tags: formTags,
+                }
+              : t
+          ),
+        }));
+        setModalOpen(false);
+        setFormSubmitting(false);
+        showToast("Demo mode — topic updated locally.", "success");
+      } else {
+        const newTopic: TopicDTO = {
+          id: `demo-custom-${Date.now()}`,
+          title,
+          description: formDescription.trim(),
+          speakerName: formSpeakerName.trim() || "Demo Attendee",
+          speakerTagline: formSpeakerTagline.trim(),
+          speakerUrl: formSpeakerUrl.trim(),
+          tags: formTags.length > 0 ? formTags : ["Talk"],
+          requiredRoomTags: formRoomTags,
+          status: "approved",
+          voteCount: 1,
+          isMine: true,
+          hasVoted: true,
+          createdAt: new Date().toISOString(),
+        };
+        setState((prev) => ({
+          ...prev,
+          topics: [newTopic, ...prev.topics],
+          voter: {
+            ...prev.voter,
+            votedTopicIds: [...prev.voter.votedTopicIds, newTopic.id],
+            submittedTopicCount: prev.voter.submittedTopicCount + 1,
+          },
+        }));
+        setModalOpen(false);
+        setFormSubmitting(false);
+        showToast("Demo mode — topic added to your local board!", "success");
+      }
+      return;
+    }
 
     try {
       if (editingTopic) {
@@ -570,6 +652,20 @@ export function AttendeeApp({
       return;
     }
     setDeletingTopicId(topic.id);
+    if (demoMode) {
+      setState((prev) => ({
+        ...prev,
+        topics: prev.topics.filter((t) => t.id !== topic.id),
+        voter: {
+          ...prev.voter,
+          votedTopicIds: prev.voter.votedTopicIds.filter((id) => id !== topic.id),
+          submittedTopicCount: Math.max(0, prev.voter.submittedTopicCount - 1),
+        },
+      }));
+      setDeletingTopicId(null);
+      showToast("Demo mode — topic withdrawn.", "info");
+      return;
+    }
     try {
       const res = await fetch(
         `/api/public/${encodeURIComponent(slug)}/topics/${encodeURIComponent(topic.id)}`,
@@ -649,6 +745,15 @@ export function AttendeeApp({
         }),
       };
     });
+
+    if (demoMode) {
+      setPendingVoteIds((prev) => {
+        const next = new Set(prev);
+        next.delete(topic.id);
+        return next;
+      });
+      return;
+    }
 
     try {
       const res = await fetch(`/api/public/${encodeURIComponent(slug)}/votes`, {
@@ -841,6 +946,31 @@ export function AttendeeApp({
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-950">
+      {demoMode && (
+        <div className="border-b border-blue-200 bg-blue-50 px-4 py-2 text-xs text-blue-950">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 sm:px-2">
+            <span className="font-medium">
+              Interactive demo · Try voting, proposing a topic, browsing the
+              schedule, or leaving feedback (stays local in your browser).
+            </span>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/demo/display"
+                className="font-semibold text-blue-700 underline-offset-2 hover:underline"
+              >
+                Projector view
+              </Link>
+              <Link
+                href="/dashboard"
+                className="rounded-md bg-blue-600 px-2.5 py-1 font-semibold text-white transition hover:bg-blue-700"
+              >
+                Create your own &rarr;
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Sticky Event Header */}
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-4 pt-3 pb-2.5 sm:px-6">
@@ -1513,26 +1643,36 @@ export function AttendeeApp({
                 </button>
               </div>
 
-              {/* .ics Download Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`/api/public/${encodeURIComponent(slug)}/calendar.ics`}
-                  download
-                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 sm:flex-initial"
+              {/* .ics Download Buttons (or Projector Demo link in demo mode) */}
+              {demoMode ? (
+                <Link
+                  href="/demo/display"
+                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  Download Full .ics
-                </a>
-                <a
-                  href={`/api/public/${encodeURIComponent(slug)}/calendar.ics?mine=1`}
-                  download
-                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border bg-white px-3 text-xs font-semibold transition hover:opacity-85 sm:flex-initial"
-                  style={{ borderColor: accent, color: accent }}
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download My Agenda .ics
-                </a>
-              </div>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open Projector Display
+                </Link>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`/api/public/${encodeURIComponent(slug)}/calendar.ics`}
+                    download
+                    className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 sm:flex-initial"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download Full .ics
+                  </a>
+                  <a
+                    href={`/api/public/${encodeURIComponent(slug)}/calendar.ics?mine=1`}
+                    download
+                    className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl border bg-white px-3 text-xs font-semibold transition hover:opacity-85 sm:flex-initial"
+                    style={{ borderColor: accent, color: accent }}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download My Agenda .ics
+                  </a>
+                </div>
+              )}
             </div>
 
             {scheduleFilter === "mine" && myScheduledCount === 0 ? (

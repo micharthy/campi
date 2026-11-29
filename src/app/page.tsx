@@ -136,12 +136,12 @@ export default async function HomePage() {
                 Create a Barcamp
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <a
-                href="#how-it-works"
+              <Link
+                href="/demo"
                 className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 shadow-xs transition hover:bg-zinc-50"
               >
-                See how it works
-              </a>
+                Try live demo
+              </Link>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-500">

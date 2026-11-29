@@ -73,9 +73,15 @@ function formatDate(dateStr: string): string {
 
 interface ProjectorDisplayProps {
   initialState: PublicEventStateDTO;
+  demoMode?: boolean;
+  qrDataUrl?: string;
 }
 
-export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
+export function ProjectorDisplay({
+  initialState,
+  demoMode = false,
+  qrDataUrl,
+}: ProjectorDisplayProps) {
   const [state, setState] = useState<PublicEventStateDTO>(initialState);
   const versionRef = useRef<number>(initialState.version);
   const [origin, setOrigin] = useState<string>("");
@@ -88,8 +94,9 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
     versionRef.current = state.version;
   }, [state.version]);
 
-  // Live poll every 5 seconds
+  // Live poll every 5 seconds (disabled in stateless demo mode)
   useEffect(() => {
+    if (demoMode) return;
     let active = true;
     const slug = initialState.event.slug;
 
@@ -115,7 +122,7 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
       active = false;
       clearInterval(interval);
     };
-  }, [initialState.event.slug]);
+  }, [initialState.event.slug, demoMode]);
 
   const { event, effective, stats, rooms, timeSlots, topics, schedule } = state;
   const slug = event.slug;
@@ -123,10 +130,11 @@ export function ProjectorDisplay({ initialState }: ProjectorDisplayProps) {
   const logoUrl = event.settings.brandLogoUrl;
   const hideBranding = event.settings.hideCampiBranding;
 
-  const qrSrc = `/api/public/${encodeURIComponent(slug)}/qr?format=svg`;
+  const qrSrc = qrDataUrl || `/api/public/${encodeURIComponent(slug)}/qr?format=svg`;
+  const joinPath = demoMode ? "/demo" : `/e/${slug}`;
   const displayJoinUrl = origin
-    ? `${origin.replace(/^https?:\/\//, "")}/e/${slug}`
-    : `/e/${slug}`;
+    ? `${origin.replace(/^https?:\/\//, "")}${joinPath}`
+    : joinPath;
 
   const phaseMeta = DARK_PHASE_META[effective.phase];
   const formattedDate = formatDate(event.eventDate);
