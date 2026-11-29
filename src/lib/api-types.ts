@@ -13,6 +13,7 @@ export interface RoomDTO {
   name: string;
   capacity: number;
   locationNote: string;
+  meetingUrl: string;
   tags: string[];
   sortOrder: number;
 }
@@ -179,6 +180,7 @@ export interface PublicEventStateDTO {
       hideCampiBranding: boolean;
       allowSessionFeedback: boolean;
       visibility: EventSettings["visibility"];
+      eventFormat: EventSettings["eventFormat"];
     };
   };
   effective: {

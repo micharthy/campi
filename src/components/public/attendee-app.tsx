@@ -24,6 +24,7 @@ import {
   Trash2,
   User,
   Users,
+  Video,
   Vote,
   X,
 } from "lucide-react";
@@ -1000,8 +1001,11 @@ export function AttendeeApp({
               <h1 className="truncate text-lg font-extrabold tracking-tight text-zinc-950 sm:text-xl">
                 {event.title}
               </h1>
-              {(formattedDate || event.location) && (
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
+              {(formattedDate ||
+                event.location ||
+                event.settings.eventFormat === "virtual" ||
+                event.settings.eventFormat === "hybrid") && (
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
                   {formattedDate && (
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="h-3.5 w-3.5 text-zinc-400" />
@@ -1012,6 +1016,15 @@ export function AttendeeApp({
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3.5 w-3.5 text-zinc-400" />
                       {event.location}
+                    </span>
+                  )}
+                  {(event.settings.eventFormat === "virtual" ||
+                    event.settings.eventFormat === "hybrid") && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                      <Video className="h-3 w-3" />
+                      {event.settings.eventFormat === "virtual"
+                        ? "Online"
+                        : "Hybrid"}
                     </span>
                   )}
                 </div>
@@ -1722,7 +1735,7 @@ export function AttendeeApp({
                                   <div className="text-sm font-bold text-zinc-950">
                                     {room.name}
                                   </div>
-                                  <div className="mt-0.5 flex items-center gap-2 text-xs font-normal text-zinc-500">
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs font-normal text-zinc-500">
                                     {room.locationNote && (
                                       <span>{room.locationNote}</span>
                                     )}
@@ -1730,6 +1743,12 @@ export function AttendeeApp({
                                       <Users className="h-3 w-3" />
                                       {room.capacity}
                                     </span>
+                                    {safeExternalUrl(room.meetingUrl) && (
+                                      <span className="inline-flex items-center gap-1 font-medium text-blue-600">
+                                        <Video className="h-3 w-3" />
+                                        Online room
+                                      </span>
+                                    )}
                                   </div>
                                 </th>
                               ))}
@@ -1867,41 +1886,69 @@ export function AttendeeApp({
                                                 ))}
                                               </div>
                                             )}
-                                            {event.settings.allowSessionFeedback && (() => {
+                                            {(() => {
+                                              const joinHref = safeExternalUrl(
+                                                room.meetingUrl
+                                              );
+                                              const showFeedback =
+                                                event.settings.allowSessionFeedback;
+                                              if (!joinHref && !showFeedback) {
+                                                return null;
+                                              }
                                               const fb =
                                                 voter.feedbackByTopicId?.[topic.id];
                                               return (
-                                                <div className="mt-1 pt-1">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                      openFeedbackModal(topic)
-                                                    }
-                                                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
-                                                      fb
-                                                        ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
-                                                        : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
-                                                    }`}
-                                                  >
-                                                    {fb ? (
-                                                      <>
-                                                        <span
-                                                          aria-hidden="true"
-                                                          className="text-amber-500"
-                                                        >
-                                                          ★
-                                                        </span>
-                                                        <span>
-                                                          {fb.rating} · Edit feedback
-                                                        </span>
-                                                      </>
-                                                    ) : (
-                                                      <>
-                                                        <Star className="h-3 w-3 text-zinc-400" />
-                                                        <span>Give feedback</span>
-                                                      </>
-                                                    )}
-                                                  </button>
+                                                <div className="mt-1 flex flex-wrap items-center gap-1.5 pt-1">
+                                                  {joinHref && (
+                                                    <a
+                                                      href={joinHref}
+                                                      target="_blank"
+                                                      rel="noopener noreferrer"
+                                                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs transition hover:opacity-90"
+                                                      style={{
+                                                        backgroundColor: accent,
+                                                      }}
+                                                    >
+                                                      <Video className="h-3 w-3" />
+                                                      <span>Join Room</span>
+                                                      <ExternalLink className="h-2.5 w-2.5 opacity-80" />
+                                                    </a>
+                                                  )}
+                                                  {showFeedback && (
+                                                    <button
+                                                      type="button"
+                                                      onClick={() =>
+                                                        openFeedbackModal(topic)
+                                                      }
+                                                      className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                                                        fb
+                                                          ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
+                                                          : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+                                                      }`}
+                                                    >
+                                                      {fb ? (
+                                                        <>
+                                                          <span
+                                                            aria-hidden="true"
+                                                            className="text-amber-500"
+                                                          >
+                                                            ★
+                                                          </span>
+                                                          <span>
+                                                            {fb.rating} · Edit
+                                                            feedback
+                                                          </span>
+                                                        </>
+                                                      ) : (
+                                                        <>
+                                                          <Star className="h-3 w-3 text-zinc-400" />
+                                                          <span>
+                                                            Give feedback
+                                                          </span>
+                                                        </>
+                                                      )}
+                                                    </button>
+                                                  )}
                                                 </div>
                                               );
                                             })()}
@@ -2080,41 +2127,67 @@ export function AttendeeApp({
                                           ))}
                                         </div>
                                       )}
-                                      {event.settings.allowSessionFeedback && (() => {
+                                      {(() => {
+                                        const joinHref = safeExternalUrl(
+                                          room.meetingUrl
+                                        );
+                                        const showFeedback =
+                                          event.settings.allowSessionFeedback;
+                                        if (!joinHref && !showFeedback) {
+                                          return null;
+                                        }
                                         const fb =
                                           voter.feedbackByTopicId?.[topic.id];
                                         return (
-                                          <div className="mt-3 border-t border-zinc-100 pt-2.5">
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                openFeedbackModal(topic)
-                                              }
-                                              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                                                fb
-                                                  ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
-                                                  : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
-                                              }`}
-                                            >
-                                              {fb ? (
-                                                <>
-                                                  <span
-                                                    aria-hidden="true"
-                                                    className="text-amber-500"
-                                                  >
-                                                    ★
-                                                  </span>
-                                                  <span>
-                                                    {fb.rating} · Edit feedback
-                                                  </span>
-                                                </>
-                                              ) : (
-                                                <>
-                                                  <Star className="h-3.5 w-3.5 text-zinc-400" />
-                                                  <span>Give feedback</span>
-                                                </>
-                                              )}
-                                            </button>
+                                          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-2.5">
+                                            {joinHref && (
+                                              <a
+                                                href={joinHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:opacity-90"
+                                                style={{
+                                                  backgroundColor: accent,
+                                                }}
+                                              >
+                                                <Video className="h-3.5 w-3.5" />
+                                                <span>Join Room</span>
+                                                <ExternalLink className="h-3 w-3 opacity-80" />
+                                              </a>
+                                            )}
+                                            {showFeedback && (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  openFeedbackModal(topic)
+                                                }
+                                                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                                                  fb
+                                                    ? "border-amber-200 bg-amber-50/80 text-amber-900 hover:bg-amber-100/80"
+                                                    : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+                                                }`}
+                                              >
+                                                {fb ? (
+                                                  <>
+                                                    <span
+                                                      aria-hidden="true"
+                                                      className="text-amber-500"
+                                                    >
+                                                      ★
+                                                    </span>
+                                                    <span>
+                                                      {fb.rating} · Edit
+                                                      feedback
+                                                    </span>
+                                                  </>
+                                                ) : (
+                                                  <>
+                                                    <Star className="h-3.5 w-3.5 text-zinc-400" />
+                                                    <span>Give feedback</span>
+                                                  </>
+                                                )}
+                                              </button>
+                                            )}
                                           </div>
                                         );
                                       })()}

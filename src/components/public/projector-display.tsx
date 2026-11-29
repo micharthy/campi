@@ -10,6 +10,7 @@ import {
   Radio,
   User,
   Users,
+  Video,
   Vote,
 } from "lucide-react";
 import type {
@@ -264,7 +265,9 @@ export function ProjectorDisplay({
               <h1 className="text-3xl font-extrabold tracking-tight text-zinc-50 lg:text-5xl">
                 {event.title}
               </h1>
-              {(formattedDate || event.location) && (
+              {(formattedDate ||
+                event.location ||
+                event.settings.eventFormat !== "in_person") && (
                 <div className="mt-2 flex flex-wrap items-center gap-5 text-base text-zinc-400">
                   {formattedDate && (
                     <span className="inline-flex items-center gap-2">
@@ -276,6 +279,14 @@ export function ProjectorDisplay({
                     <span className="inline-flex items-center gap-2">
                       <MapPin className="h-4 w-4" style={{ color: accent }} />
                       {event.location}
+                    </span>
+                  )}
+                  {event.settings.eventFormat !== "in_person" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-0.5 text-sm font-semibold text-zinc-200">
+                      <Video className="h-3.5 w-3.5" style={{ color: accent }} />
+                      {event.settings.eventFormat === "virtual"
+                        ? "Virtual"
+                        : "Hybrid"}
                     </span>
                   )}
                 </div>
@@ -516,7 +527,9 @@ export function ProjectorDisplay({
               {event.title}
             </h1>
 
-            {(formattedDate || event.location) && (
+            {(formattedDate ||
+              event.location ||
+              event.settings.eventFormat !== "in_person") && (
               <div className="mt-3 flex flex-wrap items-center gap-5 text-lg text-zinc-400">
                 {formattedDate && (
                   <span className="inline-flex items-center gap-2">
@@ -528,6 +541,14 @@ export function ProjectorDisplay({
                   <span className="inline-flex items-center gap-2">
                     <MapPin className="h-5 w-5" style={{ color: accent }} />
                     {event.location}
+                  </span>
+                )}
+                {event.settings.eventFormat !== "in_person" && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-0.5 text-sm font-semibold text-zinc-200">
+                    <Video className="h-4 w-4" style={{ color: accent }} />
+                    {event.settings.eventFormat === "virtual"
+                      ? "Virtual"
+                      : "Hybrid"}
                   </span>
                 )}
               </div>

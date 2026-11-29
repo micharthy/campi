@@ -9,11 +9,50 @@ import { bumpEventVersion } from "@/lib/event-queries";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const MeetingUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .nullable()
+  .optional()
+  .transform((val, ctx) => {
+    if (!val) return "";
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(val) && !/^https?:\/\//i.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Meeting URL must start with http:// or https://.",
+      });
+      return z.NEVER;
+    }
+    const candidate = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+    try {
+      const parsed = new URL(candidate);
+      if (
+        (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+        !parsed.hostname.includes(".")
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Please enter a valid meeting URL.",
+        });
+        return z.NEVER;
+      }
+      return candidate;
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a valid meeting URL.",
+      });
+      return z.NEVER;
+    }
+  });
+
 const RoomItemSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, "Room name is required.").max(100),
   capacity: z.coerce.number().int().min(1).max(10000).default(30),
   locationNote: z.string().trim().max(200).nullable().optional(),
+  meetingUrl: MeetingUrlSchema,
   tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   sortOrder: z.coerce.number().int().optional(),
 });
@@ -76,6 +115,7 @@ export async function PUT(
     const item = parsed.data.rooms[i];
     const sortOrder = item.sortOrder ?? i;
     const locationNote = (item.locationNote ?? "").trim();
+    const meetingUrl = item.meetingUrl ?? "";
     const tags = Array.from(new Set((item.tags ?? []).map((t) => t.trim()).filter(Boolean)));
 
     if (item.id && existingIds.has(item.id)) {
@@ -85,6 +125,7 @@ export async function PUT(
           name: item.name,
           capacity: item.capacity,
           locationNote,
+          meetingUrl,
           tags,
           sortOrder,
         })
@@ -95,6 +136,7 @@ export async function PUT(
         name: item.name,
         capacity: item.capacity,
         locationNote,
+        meetingUrl,
         tags,
         sortOrder,
       });
@@ -115,6 +157,7 @@ export async function PUT(
       name: r.name,
       capacity: r.capacity,
       locationNote: r.locationNote,
+      meetingUrl: r.meetingUrl ?? "",
       tags: r.tags ?? [],
       sortOrder: r.sortOrder,
     })),

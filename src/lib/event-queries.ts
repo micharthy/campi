@@ -268,6 +268,7 @@ export async function loadHostEventDetail(
     name: r.name,
     capacity: r.capacity,
     locationNote: r.locationNote,
+    meetingUrl: r.meetingUrl ?? "",
     tags: r.tags ?? [],
     sortOrder: r.sortOrder,
   }));
@@ -627,6 +628,7 @@ export async function loadPublicEventState(
         hideCampiBranding: settings.hideCampiBranding,
         allowSessionFeedback: settings.allowSessionFeedback,
         visibility: settings.visibility,
+        eventFormat: settings.eventFormat,
       },
     },
     effective,
@@ -655,6 +657,7 @@ export async function loadPublicEventState(
       name: r.name,
       capacity: r.capacity,
       locationNote: r.locationNote,
+      meetingUrl: r.meetingUrl ?? "",
       tags: r.tags ?? [],
       sortOrder: r.sortOrder,
     })),

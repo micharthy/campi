@@ -11,6 +11,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Video,
   Wand2,
 } from "lucide-react";
 import type {
@@ -29,6 +30,7 @@ interface EditableRoom {
   name: string;
   capacity: number;
   locationNote: string;
+  meetingUrl: string;
   tagsText: string;
 }
 
@@ -86,6 +88,7 @@ export function RoomsSlotsTab({ event, onRefresh }: RoomsSlotsTabProps) {
           name: r.name,
           capacity: r.capacity,
           locationNote: r.locationNote,
+          meetingUrl: r.meetingUrl ?? "",
           tagsText: r.tags.join(", "),
         }))
     );
@@ -127,6 +130,7 @@ export function RoomsSlotsTab({ event, onRefresh }: RoomsSlotsTabProps) {
         name: `Room ${prev.length + 1}`,
         capacity: 30,
         locationNote: "",
+        meetingUrl: "",
         tagsText: "",
       },
     ]);
@@ -143,6 +147,7 @@ export function RoomsSlotsTab({ event, onRefresh }: RoomsSlotsTabProps) {
           name: r.name.trim(),
           capacity: Math.max(1, Number(r.capacity) || 1),
           locationNote: r.locationNote.trim(),
+          meetingUrl: r.meetingUrl.trim(),
           tags: r.tagsText
             .split(",")
             .map((t) => t.trim())
@@ -344,114 +349,156 @@ export function RoomsSlotsTab({ event, onRefresh }: RoomsSlotsTabProps) {
         </div>
 
         <div className="mt-5 space-y-3">
-          {rooms.map((room, idx) => (
-            <div
-              key={room.id ?? `new-room-${idx}`}
-              className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 md:grid-cols-12 md:items-center"
-            >
-              <div className="md:col-span-3">
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Room Name
-                </label>
-                <input
-                  type="text"
-                  value={room.name}
-                  onChange={(e) => {
-                    const copy = [...rooms];
-                    copy[idx] = { ...copy[idx], name: e.target.value };
-                    setRooms(copy);
-                  }}
-                  placeholder="Main Hall"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+          {rooms.map((room, idx) => {
+            const eventFormat = event.settings.eventFormat ?? "in_person";
+            const isVirtual = eventFormat === "virtual";
+            const showMeetingUrl =
+              eventFormat === "virtual" || eventFormat === "hybrid";
 
-              <div className="md:col-span-2">
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Capacity
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={room.capacity}
-                  onChange={(e) => {
-                    const copy = [...rooms];
-                    copy[idx] = {
-                      ...copy[idx],
-                      capacity: Math.max(1, Number(e.target.value) || 1),
-                    };
-                    setRooms(copy);
-                  }}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+            return (
+              <div
+                key={room.id ?? `new-room-${idx}`}
+                className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 md:grid-cols-12 md:items-center"
+              >
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    Room Name
+                  </label>
+                  <input
+                    type="text"
+                    value={room.name}
+                    onChange={(e) => {
+                      const copy = [...rooms];
+                      copy[idx] = { ...copy[idx], name: e.target.value };
+                      setRooms(copy);
+                    }}
+                    placeholder={isVirtual ? "Track 1" : "Main Hall"}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
 
-              <div className="md:col-span-3">
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Location Note
-                </label>
-                <input
-                  type="text"
-                  value={room.locationNote}
-                  onChange={(e) => {
-                    const copy = [...rooms];
-                    copy[idx] = { ...copy[idx], locationNote: e.target.value };
-                    setRooms(copy);
-                  }}
-                  placeholder="2nd floor, East wing"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+                <div className="md:col-span-2">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    {isVirtual ? "Max Participants" : "Capacity"}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={room.capacity}
+                    onChange={(e) => {
+                      const copy = [...rooms];
+                      copy[idx] = {
+                        ...copy[idx],
+                        capacity: Math.max(1, Number(e.target.value) || 1),
+                      };
+                      setRooms(copy);
+                    }}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm tabular-nums focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
 
-              <div className="md:col-span-3">
-                <label className="block text-[11px] font-semibold text-slate-500">
-                  Equipment Tags (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  value={room.tagsText}
-                  onChange={(e) => {
-                    const copy = [...rooms];
-                    copy[idx] = { ...copy[idx], tagsText: e.target.value };
-                    setRooms(copy);
-                  }}
-                  placeholder="Projector, Whiteboard"
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    {isVirtual ? "Room Note (optional)" : "Location Note"}
+                  </label>
+                  <input
+                    type="text"
+                    value={room.locationNote}
+                    onChange={(e) => {
+                      const copy = [...rooms];
+                      copy[idx] = {
+                        ...copy[idx],
+                        locationNote: e.target.value,
+                      };
+                      setRooms(copy);
+                    }}
+                    placeholder={
+                      isVirtual
+                        ? "Host: Alex or Passcode: 1234"
+                        : "2nd floor, East wing"
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
 
-              <div className="flex items-center justify-end gap-1 md:col-span-1 md:pt-4">
-                <button
-                  type="button"
-                  disabled={idx === 0}
-                  onClick={() => moveRoom(idx, -1)}
-                  title="Move up"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                >
-                  <ArrowUp className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  disabled={idx === rooms.length - 1}
-                  onClick={() => moveRoom(idx, 1)}
-                  title="Move down"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                >
-                  <ArrowDown className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRooms((prev) => prev.filter((_, i) => i !== idx))
-                  }
-                  title="Remove room"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="md:col-span-3">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    Equipment Tags (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={room.tagsText}
+                    onChange={(e) => {
+                      const copy = [...rooms];
+                      copy[idx] = { ...copy[idx], tagsText: e.target.value };
+                      setRooms(copy);
+                    }}
+                    placeholder="Projector, Whiteboard"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-1 md:col-span-1 md:pt-4">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveRoom(idx, -1)}
+                    title="Move up"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === rooms.length - 1}
+                    onClick={() => moveRoom(idx, 1)}
+                    title="Move down"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRooms((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    title="Remove room"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {showMeetingUrl && (
+                  <div className="border-t border-slate-200/80 pt-3 md:col-span-12">
+                    <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                      <Video className="h-3.5 w-3.5 text-blue-600" />
+                      Meeting Link
+                      {eventFormat === "hybrid" && (
+                        <span className="font-normal text-slate-400">
+                          (optional)
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      type="url"
+                      value={room.meetingUrl}
+                      onChange={(e) => {
+                        const copy = [...rooms];
+                        copy[idx] = {
+                          ...copy[idx],
+                          meetingUrl: e.target.value,
+                        };
+                        setRooms(copy);
+                      }}
+                      placeholder="https://meet.google.com/... or https://zoom.us/j/..."
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

@@ -97,6 +97,7 @@ export const rooms = pgTable(
     name: text("name").notNull(),
     capacity: integer("capacity").notNull().default(30),
     locationNote: text("location_note").default("").notNull(),
+    meetingUrl: text("meeting_url").default("").notNull(),
     tags: jsonb("tags").$type<string[]>().default([]).notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
   },

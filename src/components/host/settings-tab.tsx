@@ -324,6 +324,65 @@ export function SettingsTab({ event, onEventChange }: SettingsTabProps) {
         </div>
       </section>
 
+      {/* Event Format */}
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-zinc-950">Event Format</h2>
+        <p className="mt-1 text-xs text-zinc-500">
+          Choose whether sessions happen in physical rooms, online meeting
+          rooms, or both.
+        </p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              {
+                value: "in_person",
+                title: "In-Person",
+                desc: "Physical venue with session rooms.",
+              },
+              {
+                value: "virtual",
+                title: "Virtual",
+                desc: "Online meeting rooms (Zoom, Meet, Jitsi, Teams) with Join links on the schedule.",
+              },
+              {
+                value: "hybrid",
+                title: "Hybrid",
+                desc: "Physical rooms paired with optional online meeting links.",
+              },
+            ] as const
+          ).map((opt) => {
+            const active = settings.eventFormat === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({ ...prev, eventFormat: opt.value }))
+                }
+                className={`rounded-xl border p-3.5 text-left transition ${
+                  active
+                    ? "border-blue-600 bg-blue-50/50 ring-1 ring-blue-600/20"
+                    : "border-zinc-200 bg-zinc-50/50 hover:border-zinc-300 hover:bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-950">
+                    {opt.title}
+                  </span>
+                  {active && (
+                    <span className="h-2 w-2 rounded-full bg-blue-600" />
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                  {opt.desc}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Event Visibility */}
       <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-6">
         <h2 className="text-base font-semibold text-zinc-950">

@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   name TEXT NOT NULL,
   capacity INTEGER NOT NULL DEFAULT 30,
   location_note TEXT NOT NULL DEFAULT '',
+  meeting_url TEXT NOT NULL DEFAULT '',
   tags JSONB NOT NULL DEFAULT '[]'::jsonb,
   sort_order INTEGER NOT NULL DEFAULT 0
 );
@@ -141,6 +142,7 @@ CREATE INDEX IF NOT EXISTS schedule_event_id_idx ON schedule_entries (event_id);
 
 ALTER TABLE topics ADD COLUMN IF NOT EXISTS speaker_tagline TEXT NOT NULL DEFAULT '';
 ALTER TABLE topics ADD COLUMN IF NOT EXISTS speaker_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS meeting_url TEXT NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS session_feedback (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

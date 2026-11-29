@@ -142,7 +142,12 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           name: initialState.event.title,
           description: initialState.event.description || undefined,
           startDate: initialState.event.eventDate || undefined,
-          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          eventAttendanceMode:
+            settings.eventFormat === "virtual"
+              ? "https://schema.org/OnlineEventAttendanceMode"
+              : settings.eventFormat === "hybrid"
+              ? "https://schema.org/MixedEventAttendanceMode"
+              : "https://schema.org/OfflineEventAttendanceMode",
           url: `${baseUrl}/e/${slug}`,
           ...(initialState.event.location
             ? {

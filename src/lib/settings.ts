@@ -44,6 +44,9 @@ export const EventSettingsSchema = z.object({
 
   // Event visibility: draft (host-only), unlisted (link/QR only), public (eligible for homepage directory)
   visibility: z.enum(["draft", "unlisted", "public"]).default("unlisted"),
+
+  // Event format: in-person, virtual (online meeting rooms), or hybrid
+  eventFormat: z.enum(["in_person", "virtual", "hybrid"]).default("in_person"),
 });
 
 export type EventSettings = z.infer<typeof EventSettingsSchema>;
@@ -61,6 +64,7 @@ export interface RoomInput {
   name: string;
   capacity: number;
   locationNote?: string | null;
+  meetingUrl?: string | null;
   tags?: string[];
   sortOrder?: number;
 }

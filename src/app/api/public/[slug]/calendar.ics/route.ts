@@ -83,6 +83,7 @@ export async function GET(
       speakerName: topic.speakerName,
       roomName: room.name,
       roomLocation: room.locationNote,
+      meetingUrl: room.meetingUrl ?? "",
       dayNumber: slot.dayNumber,
       startTime: slot.startTime,
       endTime: slot.endTime,

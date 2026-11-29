@@ -5,6 +5,7 @@ export interface IcsSessionItem {
   speakerName: string;
   roomName: string;
   roomLocation: string;
+  meetingUrl?: string;
   dayNumber: number;
   startTime: string;
   endTime: string;
@@ -105,6 +106,9 @@ export function generateIcsCalendar(params: {
     if (item.speakerName.trim()) {
       descParts.push(`Speaker: ${item.speakerName.trim()}`);
     }
+    if (item.meetingUrl?.trim()) {
+      descParts.push(`Join room: ${item.meetingUrl.trim()}`);
+    }
     if (item.description.trim()) {
       descParts.push(item.description.trim());
     }
@@ -115,7 +119,10 @@ export function generateIcsCalendar(params: {
       item.roomLocation.trim(),
       params.location.trim(),
     ].filter(Boolean);
-    const fullLocation = locParts.join(" - ");
+    const fullLocation =
+      item.meetingUrl?.trim() && !item.roomLocation.trim()
+        ? `${item.roomName.trim()} (${item.meetingUrl.trim()})`
+        : locParts.join(" - ");
 
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:${item.id}@${safeSlug}.campi`);
