@@ -292,6 +292,35 @@ export default async function HomePage() {
           </h2>
         </div>
 
+        {/* 28-second Walkthrough Video */}
+        <div className="mx-auto mt-10 max-w-4xl">
+          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-200/60">
+            <video
+              src="/campi-demo.mp4"
+              poster="/campi-demo-poster.png"
+              autoPlay
+              loop
+              muted
+              playsInline
+              controls
+              preload="metadata"
+              aria-label="Campi 28-second walkthrough: QR code voting, room-size scheduling, projector display, virtual rooms, and session feedback"
+              className="aspect-video w-full bg-zinc-50 object-cover"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-50/80 px-4 py-3 text-xs text-zinc-500 sm:px-5">
+              <span className="font-mono">
+                28s walkthrough · QR voting → room matching → projector &amp; feedback
+              </span>
+              <Link
+                href="/demo"
+                className="font-semibold text-blue-600 transition hover:text-blue-700"
+              >
+                Try the interactive demo &rarr;
+              </Link>
+            </div>
+          </div>
+        </div>
+
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
             {
@@ -336,35 +365,6 @@ export default async function HomePage() {
               </p>
             </div>
           ))}
-        </div>
-
-        {/* 28-second Walkthrough Video */}
-        <div className="mx-auto mt-12 max-w-4xl">
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-lg shadow-zinc-200/60">
-            <video
-              src="/campi-demo.mp4"
-              poster="/campi-demo-poster.png"
-              autoPlay
-              loop
-              muted
-              playsInline
-              controls
-              preload="metadata"
-              aria-label="Campi 28-second walkthrough: QR code voting, room-size scheduling, projector display, virtual rooms, and session feedback"
-              className="aspect-video w-full bg-zinc-50 object-cover"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-zinc-50/80 px-4 py-3 text-xs text-zinc-500 sm:px-5">
-              <span className="font-mono">
-                28s walkthrough · QR voting → room matching → projector &amp; feedback
-              </span>
-              <Link
-                href="/demo"
-                className="font-semibold text-blue-600 transition hover:text-blue-700"
-              >
-                Try the interactive demo &rarr;
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
