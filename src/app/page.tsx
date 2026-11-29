@@ -160,121 +160,29 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Live Schedule Preview Card */}
+          {/* Feature Walkthrough Video */}
           <div className="lg:col-span-6">
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50/90 p-4 shadow-xl shadow-zinc-200/60 sm:p-5">
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-3.5">
-                <div>
-                  <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-blue-600">
-                    campi.fyi/e/berlin-2026
-                  </p>
-                  <p className="mt-0.5 text-sm font-bold text-zinc-950">
-                    Civic Tech Barcamp
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Schedule live
-                </span>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-[11px] font-semibold text-zinc-500">
-                <div className="flex items-center justify-between px-1">
-                  <span>Main Hall</span>
-                  <span className="text-zinc-400">80</span>
-                </div>
-                <div className="flex items-center justify-between px-1">
-                  <span>Room A</span>
-                  <span className="text-zinc-400">35</span>
-                </div>
-                <div className="flex items-center justify-between px-1">
-                  <span>Room B</span>
-                  <span className="text-zinc-400">20</span>
-                </div>
-              </div>
-
-              <div className="mt-2 space-y-2.5">
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-blue-200 bg-white p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      Local-First Apps in Practice
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Maya Chen</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div className="h-full w-[85%] rounded-full bg-blue-600" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-blue-700">
-                      68 / 80 votes
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      Hands-On Design Systems
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Jonas K.</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div className="h-full w-[88%] rounded-full bg-emerald-500" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-zinc-600">
-                      31 / 35 votes
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      Open Data Roundtable
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Priya S.</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div className="h-full w-[90%] rounded-full bg-emerald-500" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-zinc-600">
-                      18 / 20 votes
-                    </p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-dashed border-zinc-300 bg-zinc-100/80 px-3 py-1.5 text-center font-mono text-[11px] text-zinc-500">
-                  11:00 – 11:15 · Coffee Break
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      AI Agents in Production
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Alex Rivera</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div className="h-full w-[92%] rounded-full bg-blue-600" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-blue-700">
-                      74 / 80 votes
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      5-Min Lightning Demos
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Community</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                      <div className="h-full w-[82%] rounded-full bg-emerald-500" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-zinc-600">
-                      29 / 35 votes
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3 shadow-xs">
-                    <p className="text-xs font-semibold leading-snug text-zinc-950">
-                      Postgres Query Clinic
-                    </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">Samir Patel</p>
-                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-amber-100">
-                      <div className="h-full w-full rounded-full bg-amber-500" />
-                    </div>
-                    <p className="mt-1 font-mono text-[10px] font-medium text-amber-800">
-                      22 / 20 · Swap?
-                    </p>
-                  </div>
-                </div>
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl shadow-zinc-200/70">
+              <video
+                src="/campi-demo.mp4"
+                poster="/campi-demo-poster.png"
+                autoPlay
+                loop
+                muted
+                playsInline
+                controls
+                preload="metadata"
+                aria-label="Campi 28-second walkthrough: QR code voting, room-size scheduling, projector display, virtual rooms, and session feedback"
+                className="aspect-video w-full bg-zinc-50 object-cover"
+              />
+              <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50/80 px-4 py-2.5 text-xs text-zinc-500">
+                <span className="font-mono">28s walkthrough · QR voting → live agenda</span>
+                <Link
+                  href="/demo"
+                  className="font-semibold text-blue-600 transition hover:text-blue-700"
+                >
+                  Open interactive demo &rarr;
+                </Link>
               </div>
             </div>
           </div>
