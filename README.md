@@ -61,6 +61,10 @@ docker compose up -d --build
 - `pnpm test` — Run unit and API integration tests
 - `pnpm db:push` — Push Drizzle schema to PostgreSQL
 
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for what's shipped in v1 and our plans for self-serve Campi Pro (Stripe Event Passes, automated custom domains, printable room door signs, and more).
+
 ## Support
 
 Campi is free and open-source under the MIT license. If it helped you run a smoother Barcamp, you can [buy me a coffee](https://buymeacoffee.com/micharthy).
