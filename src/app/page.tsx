@@ -34,6 +34,30 @@ function formatDirectoryDate(dateStr: string): string {
   }).format(d);
 }
 
+// One attendee's day, planned two ways (illustrates how votes reduce clashes)
+const CLASH_EXAMPLE = [
+  {
+    title: "Planned without votes",
+    withCampi: false,
+    slots: [
+      { time: "10:00", attending: "Local-First Apps", missed: "Postgres Clinic" },
+      { time: "11:15", attending: "AI Agents", missed: null },
+      { time: "13:30", attending: null, missed: null },
+    ],
+    result: "Lena sees 2 of 3",
+  },
+  {
+    title: "Planned with Campi",
+    withCampi: true,
+    slots: [
+      { time: "10:00", attending: "Local-First Apps", missed: null },
+      { time: "11:15", attending: "AI Agents", missed: null },
+      { time: "13:30", attending: "Postgres Clinic", missed: null },
+    ],
+    result: "Lena sees all 3",
+  },
+];
+
 export default async function HomePage() {
   const upcomingDirectory = await loadUpcomingPublicEvents(8);
   const baseUrl = (process.env.APP_URL || "https://www.campi.fyi").replace(/\/+$/, "");
@@ -367,6 +391,82 @@ export default async function HomePage() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Fewer Session Clashes */}
+      <section
+        id="fewer-clashes"
+        className="mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-4 pb-16 sm:px-6 sm:pb-20 lg:grid-cols-12 lg:items-center lg:gap-12"
+      >
+        <div className="lg:col-span-5">
+          <h2 className="text-balance text-3xl font-bold tracking-tight text-zinc-950">
+            Attendees see more of the talks they want
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-zinc-600">
+            Nobody likes choosing between two great sessions. Campi looks at
+            everyone&rsquo;s votes and spreads the sessions people want across the
+            day, so clashes don&rsquo;t pile up on the same few attendees.
+          </p>
+          <p className="mt-3 text-base leading-relaxed text-zinc-600">
+            Before you publish, you can see how many attendees have no avoidable
+            clashes.
+          </p>
+        </div>
+
+        <div className="lg:col-span-7">
+          <p className="text-sm font-semibold text-zinc-950">
+            Lena voted for 3 sessions
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {CLASH_EXAMPLE.map((day) => (
+              <div
+                key={day.title}
+                className={`rounded-2xl border bg-white p-5 ${
+                  day.withCampi
+                    ? "border-blue-600 shadow-lg shadow-zinc-200/60"
+                    : "border-zinc-200"
+                }`}
+              >
+                <h3
+                  className={`text-sm font-bold ${
+                    day.withCampi ? "text-blue-600" : "text-zinc-600"
+                  }`}
+                >
+                  {day.title}
+                </h3>
+                {day.slots.map((slot) => (
+                  <div key={slot.time} className="mt-3">
+                    <p className="font-mono text-xs text-zinc-500">{slot.time}</p>
+                    <div className="mt-1 grid auto-cols-fr grid-flow-col gap-2 text-sm font-semibold leading-tight">
+                      {slot.attending ? (
+                        <div className="flex h-16 items-center rounded-xl border border-blue-200 bg-blue-50 px-3 text-zinc-950">
+                          {slot.attending}
+                        </div>
+                      ) : (
+                        <div className="flex h-16 items-center rounded-xl border border-dashed border-zinc-300 px-3 font-normal text-zinc-500">
+                          Nothing Lena picked
+                        </div>
+                      )}
+                      {slot.missed && (
+                        <div className="flex h-16 flex-col justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-amber-800">
+                          {slot.missed}
+                          <span className="text-xs font-medium">Missed</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                <p
+                  className={`mt-4 text-base font-bold ${
+                    day.withCampi ? "text-emerald-700" : "text-amber-700"
+                  }`}
+                >
+                  {day.result}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
