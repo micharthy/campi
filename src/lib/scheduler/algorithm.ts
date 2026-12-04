@@ -22,6 +22,8 @@ export interface SchedulerTopic {
   speakerKey: string;
   voteCount: number;
   voterIds: string[];
+  /** Voter who submitted the topic; counted as busy while it runs. */
+  presenterId?: string | null;
   requiredRoomTags: string[];
 }
 
@@ -57,8 +59,32 @@ const WASTE_WEIGHT = 0.15;
 const TAG_PENALTY_WEIGHT = 4;
 const EPSILON = 1e-9;
 
+// Simulated annealing: search length and start/end temperature (in cost units)
+const SEARCH_STEPS = 30_000;
+const START_TEMPERATURE = 60;
+const END_TEMPERATURE = 0.3;
+
 function normalizeKey(value: string): string {
   return value.trim().toLowerCase();
+}
+
+/** Everyone who needs to be in the room: unique voters plus the presenter. */
+function getAttendeeIds(topic: SchedulerTopic): Set<string> {
+  const ids = new Set(topic.voterIds);
+  if (topic.presenterId) ids.add(topic.presenterId);
+  ids.delete("");
+  return ids;
+}
+
+/** Small seeded PRNG (mulberry32) so the same votes always give the same schedule. */
+function createRandom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 function buildOverlapMatrix(topics: SchedulerTopic[]): Int32Array {
@@ -67,14 +93,11 @@ function buildOverlapMatrix(topics: SchedulerTopic[]): Int32Array {
   const voterToTopics = new Map<string, number[]>();
 
   for (let i = 0; i < n; i++) {
-    const seen = new Set<string>();
-    for (const rawVoterId of topics[i].voterIds) {
-      if (!rawVoterId || seen.has(rawVoterId)) continue;
-      seen.add(rawVoterId);
-      let list = voterToTopics.get(rawVoterId);
+    for (const attendeeId of getAttendeeIds(topics[i])) {
+      let list = voterToTopics.get(attendeeId);
       if (!list) {
         list = [];
-        voterToTopics.set(rawVoterId, list);
+        voterToTopics.set(attendeeId, list);
       }
       list.push(i);
     }
@@ -172,6 +195,28 @@ export function evaluateScheduleDiagnostics(
     totalAttendeeConflicts += slotOverlap;
   }
 
+  // An attendee is clash-free when their sessions fill as many slots as possible.
+  // Wanting more sessions than there are slots does not count against the schedule.
+  const slotCount = Object.keys(slotConflicts).length;
+  const attendance = new Map<string, { sessions: number; slots: Set<string> }>();
+  for (const [slotId, topicIndices] of placementsBySlot.entries()) {
+    for (const topicIdx of topicIndices) {
+      for (const attendeeId of getAttendeeIds(input.topics[topicIdx])) {
+        let entry = attendance.get(attendeeId);
+        if (!entry) {
+          entry = { sessions: 0, slots: new Set() };
+          attendance.set(attendeeId, entry);
+        }
+        entry.sessions += 1;
+        entry.slots.add(slotId);
+      }
+    }
+  }
+  let clashFreeAttendeeCount = 0;
+  for (const { sessions, slots } of attendance.values()) {
+    if (slots.size >= Math.min(sessions, slotCount)) clashFreeAttendeeCount += 1;
+  }
+
   let unscheduledCount = 0;
   for (const topic of input.topics) {
     if (!placedTopicIds.has(topic.id)) {
@@ -183,6 +228,8 @@ export function evaluateScheduleDiagnostics(
     placedCount: placedTopicIds.size,
     unscheduledCount,
     totalAttendeeConflicts,
+    attendeeCount: attendance.size,
+    clashFreeAttendeeCount,
     speakerConflicts,
     capacityWarnings,
     slotConflicts,
@@ -297,17 +344,13 @@ export function generateSchedule(input: SchedulerInput): SchedulerResult {
     }
   };
 
-  const overlapWithSlot = (
-    topicIdx: number,
-    slotIdx: number,
-    excludeTopicIdx = -1
-  ): number => {
+  const overlapWithSlot = (topicIdx: number, slotIdx: number): number => {
     let sum = 0;
     const rowOffset = topicIdx * numTopics;
     const slotBase = slotIdx * numRooms;
     for (let r = 0; r < numRooms; r++) {
       const other = grid[slotBase + r];
-      if (other !== -1 && other !== excludeTopicIdx) {
+      if (other !== -1) {
         sum += overlapMatrix[rowOffset + other];
       }
     }
@@ -383,128 +426,146 @@ export function generateSchedule(input: SchedulerInput): SchedulerResult {
     }
   }
 
-  // Step 4: Deterministic 2-opt local search (up to 6 passes)
-  const totalCells = numSlots * numRooms;
-  for (let pass = 0; pass < 6; pass++) {
-    let improved = false;
+  // Step 4: Improve by simulated annealing. Randomly swap cells, keeping the best
+  // grid found. The goal is per attendee: each avoidable missed session costs more
+  // than that person's previous one, so nobody ends up with a terrible day.
+  const sessionCounts = new Map<string, number>();
+  for (const tIdx of grid) {
+    if (tIdx === -1) continue;
+    for (const id of getAttendeeIds(topics[tIdx])) {
+      sessionCounts.set(id, (sessionCounts.get(id) ?? 0) + 1);
+    }
+  }
+  // Only attendees with 2+ placed sessions can ever have a clash
+  const attendeeIndexById = new Map<string, number>();
+  const avoidableMisses: number[] = [];
+  for (const [id, sessions] of sessionCounts) {
+    if (sessions < 2) continue;
+    attendeeIndexById.set(id, avoidableMisses.length);
+    avoidableMisses.push(Math.min(sessions, numSlots));
+  }
+  const topicAttendees = topics.map((topic) =>
+    [...getAttendeeIds(topic)]
+      .map((id) => attendeeIndexById.get(id))
+      .filter((idx) => idx !== undefined)
+  );
+  // sessionsInSlot[attendee * numSlots + slot]
+  const sessionsInSlot = new Uint16Array(avoidableMisses.length * numSlots);
 
-    // 4a. Try moving each unpinned placed topic to an empty cell
-    for (let cellA = 0; cellA < totalCells; cellA++) {
-      const tA = grid[cellA];
-      if (tA === -1 || pinnedCell[cellA]) continue;
-
-      const sA = Math.floor(cellA / numRooms);
-      const rA = cellA % numRooms;
-      const speakerA = speakerKeys[tA];
-      const currentCost =
-        baseCost[tA * numRooms + rA] +
-        overlapWithSlot(tA, sA, tA) * CONFLICT_WEIGHT;
-
-      let bestTargetCell = -1;
-      let bestTargetCost = currentCost;
-
-      for (let cellB = 0; cellB < totalCells; cellB++) {
-        if (grid[cellB] !== -1) continue;
-        const sB = Math.floor(cellB / numRooms);
-        const rB = cellB % numRooms;
-
-        if (sB !== sA && speakerA && (slotSpeakers[sB].get(speakerA) ?? 0) > 0) {
-          continue;
-        }
-
-        const candidateCost =
-          baseCost[tA * numRooms + rB] +
-          overlapWithSlot(tA, sB, tA) * CONFLICT_WEIGHT;
-
-        if (candidateCost < bestTargetCost - EPSILON) {
-          bestTargetCost = candidateCost;
-          bestTargetCell = cellB;
-        }
+  // Both return the change in clash cost, where n misses cost 1 + 2 + ... + n
+  const addAttendees = (tIdx: number, slotIdx: number): number => {
+    if (tIdx === -1) return 0;
+    let delta = 0;
+    for (const a of topicAttendees[tIdx]) {
+      if (sessionsInSlot[a * numSlots + slotIdx]++ === 0) {
+        delta -= avoidableMisses[a]--;
       }
+    }
+    return delta * CONFLICT_WEIGHT;
+  };
+  const removeAttendees = (tIdx: number, slotIdx: number): number => {
+    if (tIdx === -1) return 0;
+    let delta = 0;
+    for (const a of topicAttendees[tIdx]) {
+      if (--sessionsInSlot[a * numSlots + slotIdx] === 0) {
+        delta += ++avoidableMisses[a];
+      }
+    }
+    return delta * CONFLICT_WEIGHT;
+  };
 
-      if (bestTargetCell !== -1) {
-        const sB = Math.floor(bestTargetCell / numRooms);
-        grid[cellA] = -1;
-        grid[bestTargetCell] = tA;
-        if (sB !== sA) {
+  const roomCost = (tIdx: number, roomIdx: number): number =>
+    tIdx === -1 ? 0 : baseCost[tIdx * numRooms + roomIdx];
+
+  // Would moving tIdx into slotIdx (replacing otherIdx) double-book its speaker?
+  const doubleBooks = (tIdx: number, slotIdx: number, otherIdx: number): boolean => {
+    const speaker = tIdx === -1 ? "" : speakerKeys[tIdx];
+    if (!speaker) return false;
+    const leaving = otherIdx !== -1 && speakerKeys[otherIdx] === speaker ? 1 : 0;
+    return (slotSpeakers[slotIdx].get(speaker) ?? 0) - leaving > 0;
+  };
+
+  const movableCells: number[] = [];
+  for (let cell = 0; cell < grid.length; cell++) {
+    if (grid[cell] !== -1) addAttendees(grid[cell], Math.floor(cell / numRooms));
+    if (!pinnedCell[cell]) movableCells.push(cell);
+  }
+
+  const random = createRandom(1);
+  const cooling = END_TEMPERATURE / START_TEMPERATURE;
+  let bestGrid = grid.slice();
+  let cost = 0; // relative to the greedy schedule
+  let bestCost = 0;
+
+  for (let step = 0; step < SEARCH_STEPS; step++) {
+    const cellA = movableCells[Math.floor(random() * movableCells.length)];
+    const cellB = movableCells[Math.floor(random() * movableCells.length)];
+    if (cellA === cellB) continue;
+    const tA = grid[cellA];
+    const tB = grid[cellB];
+    if (tA === -1 && tB === -1) continue;
+
+    const sA = Math.floor(cellA / numRooms);
+    const sB = Math.floor(cellB / numRooms);
+    const rA = cellA % numRooms;
+    const rB = cellB % numRooms;
+    const changesSlot = sA !== sB;
+    if (changesSlot && (doubleBooks(tA, sB, tB) || doubleBooks(tB, sA, tA))) {
+      continue;
+    }
+
+    let delta =
+      roomCost(tA, rB) + roomCost(tB, rA) - roomCost(tA, rA) - roomCost(tB, rB);
+    if (changesSlot) {
+      delta += removeAttendees(tA, sA) + removeAttendees(tB, sB);
+      delta += addAttendees(tA, sB) + addAttendees(tB, sA);
+    }
+
+    const temperature = START_TEMPERATURE * cooling ** (step / SEARCH_STEPS);
+    if (delta <= 0 || random() < Math.exp(-delta / temperature)) {
+      grid[cellA] = tB;
+      grid[cellB] = tA;
+      if (changesSlot) {
+        if (tA !== -1) {
           removeSpeakerFromSlot(sA, tA);
           addSpeakerToSlot(sB, tA);
         }
-        improved = true;
-      }
-    }
-
-    // 4b. Try pairwise swaps of unpinned placed topics
-    for (let cellA = 0; cellA < totalCells; cellA++) {
-      const tA = grid[cellA];
-      if (tA === -1 || pinnedCell[cellA]) continue;
-
-      const sA = Math.floor(cellA / numRooms);
-      const rA = cellA % numRooms;
-      const speakerA = speakerKeys[tA];
-
-      for (let cellB = cellA + 1; cellB < totalCells; cellB++) {
-        const tB = grid[cellB];
-        if (tB === -1 || pinnedCell[cellB]) continue;
-
-        const sB = Math.floor(cellB / numRooms);
-        const rB = cellB % numRooms;
-        const speakerB = speakerKeys[tB];
-
-        if (sA === sB) {
-          const oldCost =
-            baseCost[tA * numRooms + rA] + baseCost[tB * numRooms + rB];
-          const newCost =
-            baseCost[tA * numRooms + rB] + baseCost[tB * numRooms + rA];
-          if (newCost < oldCost - EPSILON) {
-            grid[cellA] = tB;
-            grid[cellB] = tA;
-            improved = true;
-            // Refresh tA/speakerA for outer loop since cellA now holds tB
-            break;
-          }
-        } else {
-          // Check speaker non-overlap after swap
-          if (speakerA) {
-            const countInB =
-              (slotSpeakers[sB].get(speakerA) ?? 0) -
-              (speakerB === speakerA ? 1 : 0);
-            if (countInB > 0) continue;
-          }
-          if (speakerB) {
-            const countInA =
-              (slotSpeakers[sA].get(speakerB) ?? 0) -
-              (speakerA === speakerB ? 1 : 0);
-            if (countInA > 0) continue;
-          }
-
-          const oldCost =
-            baseCost[tA * numRooms + rA] +
-            baseCost[tB * numRooms + rB] +
-            (overlapWithSlot(tA, sA, tA) + overlapWithSlot(tB, sB, tB)) *
-              CONFLICT_WEIGHT;
-
-          const newCost =
-            baseCost[tA * numRooms + rB] +
-            baseCost[tB * numRooms + rA] +
-            (overlapWithSlot(tA, sB, tB) + overlapWithSlot(tB, sA, tA)) *
-              CONFLICT_WEIGHT;
-
-          if (newCost < oldCost - EPSILON) {
-            grid[cellA] = tB;
-            grid[cellB] = tA;
-            removeSpeakerFromSlot(sA, tA);
-            removeSpeakerFromSlot(sB, tB);
-            addSpeakerToSlot(sA, tB);
-            addSpeakerToSlot(sB, tA);
-            improved = true;
-            break;
-          }
+        if (tB !== -1) {
+          removeSpeakerFromSlot(sB, tB);
+          addSpeakerToSlot(sA, tB);
         }
       }
+      cost += delta;
+      if (cost < bestCost - EPSILON) {
+        bestCost = cost;
+        bestGrid = grid.slice();
+      }
+    } else if (changesSlot) {
+      removeAttendees(tA, sB);
+      removeAttendees(tB, sA);
+      addAttendees(tA, sA);
+      addAttendees(tB, sB);
     }
+  }
 
-    if (!improved) break;
+  // Step 5: Within each slot, give popular sessions the larger rooms (rooms are
+  // sorted largest first) whenever the swap costs nothing.
+  for (let s = 0; s < numSlots; s++) {
+    for (let rA = 0; rA < numRooms; rA++) {
+      for (let rB = rA + 1; rB < numRooms; rB++) {
+        const cellA = s * numRooms + rA;
+        const cellB = s * numRooms + rB;
+        const tA = bestGrid[cellA];
+        const tB = bestGrid[cellB];
+        if (tA === -1 || tB === -1 || pinnedCell[cellA] || pinnedCell[cellB]) continue;
+        if (topics[tA].voteCount >= topics[tB].voteCount) continue;
+        const delta =
+          roomCost(tA, rB) + roomCost(tB, rA) - roomCost(tA, rA) - roomCost(tB, rB);
+        if (delta > EPSILON) continue;
+        bestGrid[cellA] = tB;
+        bestGrid[cellB] = tA;
+      }
+    }
   }
 
   // Build final placements in deterministic slot/room order
@@ -512,7 +573,7 @@ export function generateSchedule(input: SchedulerInput): SchedulerResult {
   for (let s = 0; s < numSlots; s++) {
     for (let r = 0; r < numRooms; r++) {
       const cellIdx = s * numRooms + r;
-      const tIdx = grid[cellIdx];
+      const tIdx = bestGrid[cellIdx];
       if (tIdx === -1) continue;
       placements.push({
         topicId: topics[tIdx].id,

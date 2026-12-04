@@ -333,6 +333,7 @@ export async function loadHostEventDetail(
         speakerKey: t.speakerKey,
         voteCount: voterIds.length,
         voterIds,
+        presenterId: t.submittedByVoterId,
         requiredRoomTags: t.requiredRoomTags ?? [],
       };
     }),

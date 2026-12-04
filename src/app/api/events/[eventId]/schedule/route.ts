@@ -201,6 +201,7 @@ export async function PUT(
         speakerKey: t.speakerKey,
         voteCount: voterIds.length,
         voterIds,
+        presenterId: t.submittedByVoterId,
         requiredRoomTags: t.requiredRoomTags ?? [],
       };
     }),

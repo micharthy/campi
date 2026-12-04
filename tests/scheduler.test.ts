@@ -195,6 +195,78 @@ describe("generateSchedule", () => {
     expect(diag.capacityWarnings[0].topicId).toBe("t1");
   });
 
+  it("keeps a presenter's own slot free of sessions they voted for", () => {
+    const rooms: SchedulerRoom[] = [
+      { id: "r1", name: "R1", capacity: 20, tags: [] },
+      { id: "r2", name: "R2", capacity: 20, tags: [] },
+    ];
+    const slots = makeSlots().filter((s) => s.id === "slot-1" || s.id === "slot-2");
+    const topic = (id: string, voterIds: string[], presenterId: string | null): SchedulerTopic => ({
+      id, title: id, speakerKey: id, voteCount: voterIds.length, voterIds, presenterId, requiredRoomTags: [],
+    });
+    // Ana presents t1 and wants t2; Ben presents t3 and wants t4
+    const input: SchedulerInput = {
+      rooms,
+      slots,
+      topics: [topic("t1", [], "ana"), topic("t2", ["ana"], null), topic("t3", [], "ben"), topic("t4", ["ben"], null)],
+    };
+
+    const result = generateSchedule(input);
+    const slotOf = new Map(result.placements.map((p) => [p.topicId, p.timeSlotId]));
+    expect(slotOf.get("t1")).not.toBe(slotOf.get("t2"));
+    expect(slotOf.get("t3")).not.toBe(slotOf.get("t4"));
+    expect(result.diagnostics.attendeeCount).toBe(2);
+    expect(result.diagnostics.clashFreeAttendeeCount).toBe(2);
+  });
+
+  it("only counts clashes a different schedule could have avoided", () => {
+    const voters: Record<string, string[]> = {
+      t1: ["everything", "unlucky"],
+      t2: ["everything", "unlucky"],
+      t3: ["everything"],
+    };
+    const input: SchedulerInput = {
+      rooms: makeRooms(),
+      slots: makeSlots().filter((s) => s.id === "slot-1" || s.id === "slot-2"),
+      topics: Object.entries(voters).map(([id, voterIds]) => ({
+        id, title: id, speakerKey: id, voteCount: voterIds.length, voterIds, requiredRoomTags: [],
+      })),
+    };
+
+    // "everything" wants 3 sessions in 2 slots, so one miss is unavoidable
+    const diag = evaluateScheduleDiagnostics(input, [
+      { topicId: "t1", roomId: "room-large", timeSlotId: "slot-1", isPinned: false },
+      { topicId: "t2", roomId: "room-med", timeSlotId: "slot-1", isPinned: false },
+      { topicId: "t3", roomId: "room-large", timeSlotId: "slot-2", isPinned: false },
+    ]);
+    expect(diag.attendeeCount).toBe(2);
+    expect(diag.clashFreeAttendeeCount).toBe(1);
+  });
+
+  it("gives the larger room to the more popular session in every slot", () => {
+    const topics: SchedulerTopic[] = [14, 12, 11, 9, 8, 6, 5, 3, 0].map((voteCount, i) => ({
+      id: `t${i}`, title: `T${i}`, speakerKey: `s${i}`, voteCount, voterIds: [], requiredRoomTags: [],
+    }));
+    const result = generateSchedule({ rooms: makeRooms(), slots: makeSlots(), topics });
+    const votes = new Map(topics.map((t) => [t.id, t.voteCount]));
+    for (const slotId of ["slot-1", "slot-2", "slot-3"]) {
+      const [large, med, small] = ["room-large", "room-med", "room-small"].map((roomId) =>
+        votes.get(result.placements.find((p) => p.timeSlotId === slotId && p.roomId === roomId)!.topicId)!
+      );
+      expect(large).toBeGreaterThanOrEqual(med);
+      expect(med).toBeGreaterThanOrEqual(small);
+    }
+  });
+
+  it("gives the same schedule for the same votes", () => {
+    const topics: SchedulerTopic[] = Array.from({ length: 9 }, (_, i) => ({
+      id: `t${i}`, title: `T${i}`, speakerKey: `s${i}`, voteCount: 4, requiredRoomTags: [],
+      voterIds: [0, 1, 2, 3].map((k) => `v${(i * 3 + k * 5) % 11}`),
+    }));
+    const input: SchedulerInput = { rooms: makeRooms(), slots: makeSlots(), topics };
+    expect(generateSchedule(input)).toEqual(generateSchedule(input));
+  });
+
   it("runs in under 100ms for 60 topics x 6 rooms x 8 slots", () => {
     const rooms: SchedulerRoom[] = Array.from({ length: 6 }, (_, i) => ({
       id: `room-${i}`,

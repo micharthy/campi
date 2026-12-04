@@ -58,6 +58,8 @@ export interface ScheduleDiagnosticsDTO {
   placedCount: number;
   unscheduledCount: number;
   totalAttendeeConflicts: number;
+  attendeeCount: number;
+  clashFreeAttendeeCount: number;
   speakerConflicts: number;
   capacityWarnings: Array<{
     topicId: string;

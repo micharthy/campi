@@ -340,9 +340,15 @@ export function ScheduleBuilderTab({
           >
             {diag.unscheduledCount} unscheduled
           </span>
-          <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700">
-            {diag.totalAttendeeConflicts} attendee overlaps
-          </span>
+          {diag.attendeeCount > 0 && (
+            <span
+              title="Attendees who can see as many of the sessions they want as the number of time slots allows"
+              className="rounded-full bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700"
+            >
+              {Math.floor((100 * diag.clashFreeAttendeeCount) / diag.attendeeCount)}%
+              {" "}of attendees have no avoidable clashes
+            </span>
+          )}
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${
               diag.speakerConflicts > 0
